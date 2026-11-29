@@ -141,7 +141,7 @@ def page(head, body, title, active, desc=None, lang="fr", file=None):
 def emit(head, body, title, active, file):
     (ROOT / "en").mkdir(exist_ok=True)
     (ROOT / file).write_text(page(head, body, title, active, lang="fr", file=file))
-    t_en = title.replace("Outils", "Tools").replace("Parcours", "Experience").replace("Premiers projets", "Early work").replace("Recherche", "Research").replace("Engagement & certifications", "Involvement & certifications")
+    t_en = title.replace("Outils", "Tools").replace("Parcours", "Experience").replace("Premiers projets", "Early work").replace("Recherche", "Research").replace("Engagement ·", "Involvement ·")
     (ROOT / "en" / file).write_text(page(head, body, t_en, active, lang="en", file=file))
 
 
@@ -198,7 +198,7 @@ def main():
 </nav>'''
         emit(head, body + "\n" + nxt, f"{title_text(t)} · Imen Ketata", "index.html", f"{slug}.html")
 
-    for slug, tfr in [("outils", "Outils"), ("parcours", "Parcours"), ("engagement", "Engagement & certifications"), ("contact", "Contact")]:
+    for slug, tfr in [("outils", "Outils"), ("parcours", "Parcours"), ("engagement", "Engagement"), ("contact", "Contact")]:
         body = (pages / f"{slug}.html").read_text()
         emit(head, body, f"{tfr} · Imen Ketata", f"{slug}.html", f"{slug}.html")
     print("built", 4 + len(PROJECTS), "pages")
