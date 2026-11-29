@@ -111,13 +111,26 @@ def localise(html, lang, active):
     return html.replace("</head>", alt + "</head>", 1)
 
 
+def clean_urls(html):
+    """Extensionless internal links: x.html -> x, index.html -> ./ (GitHub Pages serves x.html at /x)."""
+    def fix(m):
+        pre, name, frag = m.group(1), m.group(2), m.group(3) or ""
+        if name == "index":
+            return 'href="%s%s"' % (pre or "./", frag)
+        return 'href="%s%s%s"' % (pre, name, frag)
+    html = re.sub(r'href="((?:\.\./|en/)?)([a-z0-9-]+)\.html(#[^"]*)?"', fix, html)
+    html = re.sub(r'(https://imen0112\.github\.io/portfolio/(?:en/)?)index\.html', r'\1', html)
+    return re.sub(r'(https://imen0112\.github\.io/portfolio/(?:en/)?[a-z0-9-]+)\.html', r'\1', html)
+
+
 def page(head, body, title, active, desc=None, lang="fr", file=None):
     h = re.sub(r"<title>.*?</title>", f"<title>{title}</title>", head, flags=re.S)
     if desc:
         h = re.sub(r'<meta name="description" content="[^"]*">', f'<meta name="description" content="{desc}">', h)
     sprite = h.count('id="bow"')
     main_html = blank_links("<main>\n" + body + "\n</main>\n" + FOOTER)
-    return localise(h + header(active, lang, file) + main_html, lang, file or active) if sprite else None
+    out = localise(h + header(active, lang, file) + main_html, lang, file or active) if sprite else None
+    return clean_urls(out)
 
 
 def emit(head, body, title, active, file):
