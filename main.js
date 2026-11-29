@@ -1,17 +1,6 @@
 (() => {
   const root = document.documentElement;
 
-  // language
-  const setLang = (l) => {
-    root.lang = l;
-    try { localStorage.setItem('ik-lang', l); } catch (e) {}
-  };
-  let saved = null;
-  try { saved = localStorage.getItem('ik-lang'); } catch (e) {}
-  const q = new URLSearchParams(location.search).get('lang');
-  setLang(q === 'en' || q === 'fr' ? q : saved || ((navigator.language || 'fr').startsWith('fr') ? 'fr' : 'en'));
-  document.querySelectorAll('.lang').forEach(b => b.addEventListener('click', () => setLang(root.lang === 'fr' ? 'en' : 'fr')));
-
   // header + menu
   const top = document.querySelector('.top');
   const onScroll = () => top.classList.toggle('scrolled', scrollY > 30);
@@ -34,12 +23,12 @@
   document.querySelectorAll('video[data-auto]').forEach(v => { v.muted = true; vio.observe(v); });
 
   // sound toggles
-  document.querySelectorAll('.phone .snd').forEach(btn => {
+  document.querySelectorAll('.snd').forEach(btn => {
     btn.addEventListener('click', () => {
       const v = btn.parentElement.querySelector('video');
       const on = v.muted;
       document.querySelectorAll('video').forEach(o => { o.muted = true; });
-      document.querySelectorAll('.phone .snd').forEach(b => b.textContent = '🔇');
+      document.querySelectorAll('.snd').forEach(b => b.textContent = '🔇');
       v.muted = !on; btn.textContent = on ? '🔊' : '🔇';
       if (on) v.play().catch(() => {});
     });

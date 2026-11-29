@@ -14,8 +14,8 @@ SRC = ROOT / "src"
 PROJECTS = [
     # slug, title, FR role, EN role, cover image, cover class
     ("petit-savoir", "Petit Savoir", "Co-fondatrice · marque, site, ERP/CRM", "Co-founder · brand, website, ERP/CRM", "assets/img/psw-eljem-contenu.webp", "c-ps"),
-    ("beauty-pass", "Beauty-Pass", "Marketing, partenaires &amp; automatisations IA", "Marketing, partners &amp; AI automations", "assets/img/bp-post-2-dream.webp", "c-bp"),
-    ("le-raccordement", "Le Raccordement", "Site industriel, plateforme &amp; réseaux sociaux", "Industrial website, platform &amp; social", "assets/img/lrs-01.webp", "c-lr"),
+    ("beauty-pass", "Beauty-Pass", "Marketing, partenaires &amp; automatisations IA", "Marketing, partners &amp; AI automations", "assets/img/mobile-bp.webp", "c-bp"),
+    ("le-raccordement", "Le Raccordement", "Site industriel, plateforme &amp; réseaux sociaux", "Industrial website, platform &amp; social", "assets/img/shot-lr.webp", "c-lr"),
     ("alpen-health", "Alpen Health", "Identité de marque &amp; site bilingue", "Brand identity &amp; bilingual website", "assets/img/shot-alpen.webp", "c-al"),
     ("kiarsy", "Kiarsy", "Série de reels", "Reel series", "assets/video/kiarsy-s26.jpg", "c-ki"),
     ("archives", "Premiers projets|Early work", "The Bakers, BrandsRoom, Moka Matcha", "The Bakers, BrandsRoom, Moka Matcha", "assets/img/bk-c3.webp", "c-ar"),
@@ -44,19 +44,23 @@ def title_text(t):
     return t.split("|")[0]
 
 
-def header(active):
+def header(active, lang="fr", file=None):
     cur = ' aria-current="page"'
     links = "\n".join(
         '      <a href="%s"%s>%s</a>' % (href, cur if href == active else "", bi(fr, en))
         for href, fr, en in NAV
     )
+    file = file or active
+    other = ("../" + file) if lang == "en" else ("en/" + file)
+    olang = "fr" if lang == "en" else "en"
+    olabel = "Version française" if lang == "en" else "English version"
     return f'''<header class="top">
   <div class="wrap">
     <a class="brand" href="index.html"><svg class="bmark" viewBox="0 0 40 24" aria-hidden="true"><use href="#bow"/></svg>Imen <i>Ketata</i></a>
     <button class="menu-btn" aria-label="Menu">Menu</button>
     <nav class="nav">
 {links}
-      <button class="lang" aria-label="Changer de langue / Switch language"><span class="l-fr">FR</span><span class="l-en">EN</span></button>
+      <a class="lang" href="{other}" hreflang="{olang}" aria-label="{olabel}"><span class="l-fr">FR</span><span class="l-en">EN</span></a>
     </nav>
   </div>
 </header>
@@ -76,12 +80,38 @@ FOOTER = '''<footer class="site-foot">
 '''
 
 
-def page(head, body, title, active, desc=None):
+def blank_links(html):
+    def fix(m):
+        tag = m.group(0)
+        if "target=" in tag or 'href="#' in tag or 'href="mailto:' in tag:
+            return tag
+        return tag[:-1] + ' target="_blank" rel="noopener">'
+    return re.sub(r'<a\s[^>]*>', fix, html)
+
+
+def localise(html, lang, active):
+    if lang == "en":
+        html = html.replace('<html lang="fr"', '<html lang="en"')
+        html = html.replace('href="style.css"', 'href="../style.css"').replace('src="main.js"', 'src="../main.js"')
+        html = html.replace('"assets/', '"../assets/')
+    alt = f'<link rel="alternate" hreflang="fr" href="https://imen0112.github.io/portfolio/{active}">\n<link rel="alternate" hreflang="en" href="https://imen0112.github.io/portfolio/en/{active}">\n'
+    return html.replace("</head>", alt + "</head>", 1)
+
+
+def page(head, body, title, active, desc=None, lang="fr", file=None):
     h = re.sub(r"<title>.*?</title>", f"<title>{title}</title>", head, flags=re.S)
     if desc:
         h = re.sub(r'<meta name="description" content="[^"]*">', f'<meta name="description" content="{desc}">', h)
     sprite = h.count('id="bow"')
-    return h + header(active) + "<main>\n" + body + "\n</main>\n" + FOOTER if sprite else None
+    main_html = blank_links("<main>\n" + body + "\n</main>\n" + FOOTER)
+    return localise(h + header(active, lang, file) + main_html, lang, file or active) if sprite else None
+
+
+def emit(head, body, title, active, file):
+    (ROOT / "en").mkdir(exist_ok=True)
+    (ROOT / file).write_text(page(head, body, title, active, lang="fr", file=file))
+    t_en = title.replace("Outils", "Tools").replace("Parcours", "Experience").replace("Premiers projets", "Early work").replace("Recherche", "Research")
+    (ROOT / "en" / file).write_text(page(head, body, t_en, active, lang="en", file=file))
 
 
 def main():
@@ -116,14 +146,13 @@ def main():
       <p>{bi("Je m'en sers là où elle fait gagner du temps, et je garde la main sur ce qui compte : rien n'est publié ni envoyé sans ma validation.", "I use it where it saves time and keep control of what matters: nothing is published or sent without my approval.")}</p>
     </div>
     <ol class="ai-list rv">
-      <li><b>{bi("Prospection &amp; onboarding", "Prospecting &amp; onboarding")}</b><span>{bi("Chez Beauty-Pass, des agents Claude préparent les listes de prospects, les e-mails, les fiches web et les carrousels. Je relis et valide.", "At Beauty-Pass, Claude agents prepare prospect lists, e-mails, web pages and carousels. I review and approve.")}</span><a href="beauty-pass.html">Beauty-Pass →</a></li>
+      <li><b>{bi("Prospection &amp; onboarding", "Prospecting &amp; onboarding")}</b><span>{bi("Chez Beauty-Pass, des agents Claude préparent les listes de prospects, les e-mails et les fiches web. Je relis et valide.", "At Beauty-Pass, Claude agents prepare prospect lists, e-mails and web pages. I review and approve.")}</span><a href="beauty-pass.html">Beauty-Pass →</a></li>
       <li><b>{bi("Outils sur mesure", "Custom tools")}</b><span>{bi("Avec l'IA, j'ai construit seule l'ERP/CRM de Petit Savoir et la plateforme de devis du Raccordement, au lieu de payer un logiciel inadapté.", "With AI I built Petit Savoir's ERP/CRM and Le Raccordement's quote platform on my own, instead of paying for software that didn't fit.")}</span><a href="petit-savoir.html">Petit Savoir →</a></li>
       <li><b>{bi("Contenu", "Content")}</b><span>{bi("Voix off, animation d'illustrations et montage plus rapides pour les reels, avec une direction créative qui reste humaine.", "Faster voice-over, illustration animation and editing for reels, with creative direction that stays human.")}</span><a href="kiarsy.html">Kiarsy →</a></li>
     </ol>
   </div>
 </section>'''
-    out = page(head, hero + "\n" + grid + "\n" + ai, "Imen Ketata · Portfolio", "index.html")
-    (ROOT / "index.html").write_text(out)
+    emit(head, hero + "\n" + grid + "\n" + ai, "Imen Ketata · Portfolio", "index.html", "index.html")
 
     # project pages
     for i, (slug, t, rfr, ren, img, cls) in enumerate(PROJECTS, 1):
@@ -136,13 +165,11 @@ def main():
     <a href="{nslug}.html" class="next"><small>{bi("Projet suivant", "Next project")}</small><span>{title_html(nt)} →</span></a>
   </div>
 </nav>'''
-        out = page(head, body + "\n" + nxt, f"{title_text(t)} · Imen Ketata", "index.html")
-        (ROOT / f"{slug}.html").write_text(out)
+        emit(head, body + "\n" + nxt, f"{title_text(t)} · Imen Ketata", "index.html", f"{slug}.html")
 
     for slug, tfr in [("outils", "Outils"), ("parcours", "Parcours"), ("contact", "Contact")]:
         body = (pages / f"{slug}.html").read_text()
-        out = page(head, body, f"{tfr} · Imen Ketata", f"{slug}.html")
-        (ROOT / f"{slug}.html").write_text(out)
+        emit(head, body, f"{tfr} · Imen Ketata", f"{slug}.html", f"{slug}.html")
     print("built", 4 + len(PROJECTS), "pages")
 
 

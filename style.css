@@ -505,3 +505,10 @@ main>.project:first-child,main>.sec:first-child,main>.contact:first-child{paddin
   .q{padding:12px;font-size:1rem}
   .t-bot{display:none}
 }
+a.lang{text-decoration:none}
+.c-lr .card-img img{object-fit:cover;padding:0;object-position:left top}
+.c-bp .card-img img{object-fit:contain;padding:5% 30%;object-position:top}
+.ad.cl b{background:#d97757;color:#fff}
+.ad.gp b{background:#10a37f;color:#fff}
+.ad.gm b{background:linear-gradient(135deg,#4285f4,#9b72cb,#d96570);color:#fff}
+.top{background:rgba(251,246,242,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
