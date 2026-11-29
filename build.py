@@ -1,0 +1,150 @@
+#!/usr/bin/env python3
+"""Build the multi-page portfolio from src/.
+
+Edit content in src/pages/*.html (FR and EN spans side by side), then run:
+    python3 build.py
+Pages are written at the repository root (GitHub Pages serves them as-is).
+"""
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).parent
+SRC = ROOT / "src"
+
+PROJECTS = [
+    # slug, title, FR role, EN role, cover image, cover class
+    ("petit-savoir", "Petit Savoir", "Co-fondatrice · marque, site, ERP/CRM", "Co-founder · brand, website, ERP/CRM", "assets/img/psw-eljem-contenu.webp", "c-ps"),
+    ("beauty-pass", "Beauty-Pass", "Marketing, partenaires &amp; automatisations IA", "Marketing, partners &amp; AI automations", "assets/img/bp-post-2-dream.webp", "c-bp"),
+    ("le-raccordement", "Le Raccordement", "Site industriel, plateforme &amp; réseaux sociaux", "Industrial website, platform &amp; social", "assets/img/lrs-01.webp", "c-lr"),
+    ("alpen-health", "Alpen Health", "Identité de marque &amp; site bilingue", "Brand identity &amp; bilingual website", "assets/img/shot-alpen.webp", "c-al"),
+    ("kiarsy", "Kiarsy", "Série de reels", "Reel series", "assets/video/kiarsy-s26.jpg", "c-ki"),
+    ("archives", "Premiers projets|Early work", "The Bakers, BrandsRoom, Moka Matcha", "The Bakers, BrandsRoom, Moka Matcha", "assets/img/bk-c3.webp", "c-ar"),
+    ("recherche", "Recherche|Research", "Mémoire · IA générative &amp; PME suisses", "Thesis · Generative AI &amp; Swiss SMEs", "", "c-re"),
+]
+
+NAV = [
+    ("index.html", "Projets", "Work"),
+    ("outils.html", "Outils", "Tools"),
+    ("parcours.html", "Parcours", "Experience"),
+    ("contact.html", "Contact", "Contact"),
+]
+
+
+def bi(fr, en=None):
+    if en is None or fr == en:
+        return fr
+    return f'<span lang="fr">{fr}</span><span lang="en">{en}</span>'
+
+
+def title_html(t):
+    return bi(*t.split("|")) if "|" in t else t
+
+
+def title_text(t):
+    return t.split("|")[0]
+
+
+def header(active):
+    cur = ' aria-current="page"'
+    links = "\n".join(
+        '      <a href="%s"%s>%s</a>' % (href, cur if href == active else "", bi(fr, en))
+        for href, fr, en in NAV
+    )
+    return f'''<header class="top">
+  <div class="wrap">
+    <a class="brand" href="index.html"><svg class="bmark" viewBox="0 0 40 24" aria-hidden="true"><use href="#bow"/></svg>Imen <i>Ketata</i></a>
+    <button class="menu-btn" aria-label="Menu">Menu</button>
+    <nav class="nav">
+{links}
+      <button class="lang" aria-label="Changer de langue / Switch language"><span class="l-fr">FR</span><span class="l-en">EN</span></button>
+    </nav>
+  </div>
+</header>
+'''
+
+
+FOOTER = '''<footer class="site-foot">
+  <div class="wrap">
+    <span>© <span id="yr">2026</span> Imen Ketata</span>
+    <span><a href="mailto:imen.ketata0112@gmail.com">imen.ketata0112@gmail.com</a> · <a href="https://www.linkedin.com/in/imen-ketata-0112/" target="_blank" rel="noopener">LinkedIn</a></span>
+  </div>
+</footer>
+<div class="lb" role="dialog" aria-label="Image"><img alt=""></div>
+<script src="main.js"></script>
+</body>
+</html>
+'''
+
+
+def page(head, body, title, active, desc=None):
+    h = re.sub(r"<title>.*?</title>", f"<title>{title}</title>", head, flags=re.S)
+    if desc:
+        h = re.sub(r'<meta name="description" content="[^"]*">', f'<meta name="description" content="{desc}">', h)
+    sprite = h.count('id="bow"')
+    return h + header(active) + "<main>\n" + body + "\n</main>\n" + FOOTER if sprite else None
+
+
+def main():
+    head = (SRC / "head.html").read_text()
+    pages = SRC / "pages"
+
+    # home: hero + project grid
+    cards = []
+    for i, (slug, t, rfr, ren, img, cls) in enumerate(PROJECTS, 1):
+        media = ('<img src="%s" alt="" loading="%s">' % (img, "eager" if i < 3 else "lazy")) if img else '<span class="card-word">2040</span>'
+        cards.append(f'''      <a class="card {cls} rv" href="{slug}.html">
+        <span class="card-img">{media}</span>
+        <span class="card-meta"><span class="card-n">{i:02d}</span><span class="card-t">{title_html(t)}</span><span class="card-r">{bi(rfr, ren)}</span></span>
+      </a>''')
+    cards_html = "\n".join(cards)
+    grid = f'''<section class="work" id="projets">
+  <div class="wrap">
+    <div class="work-head rv">
+      <h2>{bi("Projets <em>sélectionnés</em>", "Selected <em>work</em>")}</h2>
+      <p>{bi("Des marques que j'ai co-fondées, accompagnées ou construites de A à Z, de l'identité visuelle jusqu'au code. Choisissez un projet.", "Brands I co-founded, supported or built end to end, from visual identity all the way to code. Pick a project.")}</p>
+    </div>
+    <div class="cards">
+{cards_html}
+    </div>
+  </div>
+</section>'''
+    hero = (pages / "_hero.html").read_text()
+    ai = f'''<section class="ai-band">
+  <div class="wrap ai-grid">
+    <div class="rv">
+      <h2>{bi("L'IA au service <em>des process</em>", "AI that serves <em>the process</em>")}</h2>
+      <p>{bi("Je m'en sers là où elle fait gagner du temps, et je garde la main sur ce qui compte : rien n'est publié ni envoyé sans ma validation.", "I use it where it saves time and keep control of what matters: nothing is published or sent without my approval.")}</p>
+    </div>
+    <ol class="ai-list rv">
+      <li><b>{bi("Prospection &amp; onboarding", "Prospecting &amp; onboarding")}</b><span>{bi("Chez Beauty-Pass, des agents Claude préparent les listes de prospects, les e-mails, les fiches web et les carrousels. Je relis et valide.", "At Beauty-Pass, Claude agents prepare prospect lists, e-mails, web pages and carousels. I review and approve.")}</span><a href="beauty-pass.html">Beauty-Pass →</a></li>
+      <li><b>{bi("Outils sur mesure", "Custom tools")}</b><span>{bi("Avec l'IA, j'ai construit seule l'ERP/CRM de Petit Savoir et la plateforme de devis du Raccordement, au lieu de payer un logiciel inadapté.", "With AI I built Petit Savoir's ERP/CRM and Le Raccordement's quote platform on my own, instead of paying for software that didn't fit.")}</span><a href="petit-savoir.html">Petit Savoir →</a></li>
+      <li><b>{bi("Contenu", "Content")}</b><span>{bi("Voix off, animation d'illustrations et montage plus rapides pour les reels, avec une direction créative qui reste humaine.", "Faster voice-over, illustration animation and editing for reels, with creative direction that stays human.")}</span><a href="kiarsy.html">Kiarsy →</a></li>
+    </ol>
+  </div>
+</section>'''
+    out = page(head, hero + "\n" + grid + "\n" + ai, "Imen Ketata · Portfolio", "index.html")
+    (ROOT / "index.html").write_text(out)
+
+    # project pages
+    for i, (slug, t, rfr, ren, img, cls) in enumerate(PROJECTS, 1):
+        body = (pages / f"{slug}.html").read_text()
+        body = re.sub(r'<span class="p-num">\d+</span>', f'<span class="p-num">{i:02d}</span>', body)
+        nslug, nt = PROJECTS[i % len(PROJECTS)][:2]
+        nxt = f'''<nav class="next-p">
+  <div class="wrap">
+    <a href="index.html" class="back">← {bi("Tous les projets", "All projects")}</a>
+    <a href="{nslug}.html" class="next"><small>{bi("Projet suivant", "Next project")}</small><span>{title_html(nt)} →</span></a>
+  </div>
+</nav>'''
+        out = page(head, body + "\n" + nxt, f"{title_text(t)} · Imen Ketata", "index.html")
+        (ROOT / f"{slug}.html").write_text(out)
+
+    for slug, tfr in [("outils", "Outils"), ("parcours", "Parcours"), ("contact", "Contact")]:
+        body = (pages / f"{slug}.html").read_text()
+        out = page(head, body, f"{tfr} · Imen Ketata", f"{slug}.html")
+        (ROOT / f"{slug}.html").write_text(out)
+    print("built", 4 + len(PROJECTS), "pages")
+
+
+if __name__ == "__main__":
+    main()

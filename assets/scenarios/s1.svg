@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="S1 The Agent Economy">
+<defs><linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe9ef"/><stop offset="1" stop-color="#eef7f4"/></linearGradient></defs>
+<rect width="400" height="300" fill="url(#a)"/>
+<circle cx="322" cy="62" r="26" fill="#fff6dc"/>
+<path d="M0 230 L90 120 L140 175 L205 85 L280 190 L330 140 L400 210 L400 300 L0 300Z" fill="#7fa9b5"/>
+<path d="M205 85 L228 118 L214 112 L203 126 L192 110 L182 118Z M90 120 L106 140 L95 136 L86 146 L80 135Z" fill="#fff"/>
+<path d="M0 260 L70 205 L150 250 L230 200 L320 255 L400 230 L400 300 L0 300Z" fill="#3f6f7c"/>
+<g stroke="#1f4d59" stroke-width="2" fill="none" stroke-dasharray="4 5"><path d="M70 80 L150 60 L240 70 L170 120 L70 80 M240 70 L170 120 M150 60 L170 120"/></g>
+<g fill="#fff" stroke="#1f4d59" stroke-width="2.5"><circle cx="70" cy="80" r="11"/><circle cx="150" cy="60" r="11"/><circle cx="240" cy="70" r="11"/><circle cx="170" cy="120" r="13"/></g>
+<g fill="#1f4d59"><circle cx="70" cy="80" r="4"/><circle cx="150" cy="60" r="4"/><circle cx="240" cy="70" r="4"/><circle cx="170" cy="120" r="5"/></g>
+<g transform="translate(286 196)"><rect x="0" y="12" width="64" height="58" rx="6" fill="#f3b562"/><path d="M16 14 C16 -6 48 -6 48 14" stroke="#1f4d59" stroke-width="4" fill="none"/><path d="M20 40 l9 9 l17 -19" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+</svg>

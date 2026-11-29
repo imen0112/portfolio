@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="S2 Trust Infrastructure">
+<rect width="400" height="300" fill="#f5e6ec"/>
+<circle cx="200" cy="150" r="118" fill="#efd3de"/>
+<g transform="translate(70 70)"><rect width="96" height="128" rx="6" fill="#fff" transform="rotate(-8 48 64)"/><rect x="14" y="10" width="96" height="128" rx="6" fill="#fff" stroke="#d9b3c2" stroke-width="2"/>
+<g stroke="#c98fa6" stroke-width="5" stroke-linecap="round"><path d="M32 40h60M32 58h60M32 76h44M32 94h52"/></g></g>
+<g transform="translate(196 82)"><rect x="22" y="0" width="34" height="24" rx="4" fill="#8a5a6c"/><rect x="0" y="22" width="78" height="134" rx="18" fill="#fffaf6" stroke="#8a5a6c" stroke-width="3"/><rect x="12" y="70" width="54" height="44" rx="6" fill="#efd3de"/><path d="M39 78 c-10 10 -10 24 0 30 c10 -6 10 -20 0 -30z" fill="#7fa36a"/></g>
+<g transform="translate(276 150)"><path d="M40 0 L78 14 V48 C78 74 60 90 40 98 C20 90 2 74 2 48 V14 Z" fill="#6c4a8a"/><path d="M22 48 l12 12 l24 -26" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+</svg>

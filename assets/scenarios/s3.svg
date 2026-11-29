@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="S3 Human at the Core">
+<rect width="400" height="300" fill="#f6ebe1"/>
+<rect y="214" width="400" height="86" fill="#e6d2bf"/>
+<g transform="translate(60 70)"><circle cx="40" cy="30" r="24" fill="#c98f6b"/><path d="M0 150 C0 90 80 90 80 150Z" fill="#7a2e3b"/></g>
+<g transform="translate(262 70)"><circle cx="40" cy="30" r="24" fill="#8a5a43"/><path d="M0 150 C0 90 80 90 80 150Z" fill="#3e5a4b"/></g>
+<path d="M150 126 C175 108 225 108 250 126" stroke="#2b1d1a" stroke-width="2.5" fill="none" stroke-dasharray="3 6"/>
+<g transform="translate(176 120)"><path d="M10 0 H38 C40 30 34 44 24 46 C14 44 8 30 10 0Z" fill="#fff" stroke="#2b1d1a" stroke-width="2.5"/><path d="M12 18 H36 C35 34 31 41 24 42 C17 41 13 34 12 18Z" fill="#8f2d3f"/><path d="M24 46 V82 M10 84 H38" stroke="#2b1d1a" stroke-width="3" stroke-linecap="round"/></g>
+<g transform="translate(232 112)"><rect x="9" y="0" width="12" height="28" fill="#2f4a3d"/><path d="M4 40 C4 28 26 28 26 40 V100 H4Z" fill="#2f4a3d"/><rect x="7" y="56" width="16" height="22" fill="#f2e2c9"/></g>
+</svg>

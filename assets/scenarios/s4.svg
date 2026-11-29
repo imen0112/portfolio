@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="S4 Rebuilding Trust">
+<rect width="400" height="300" fill="#16304a"/>
+<g stroke="#2c4a68" stroke-width="1"><path d="M0 60H400M0 120H400M0 180H400M0 240H400M80 0V300M160 0V300M240 0V300M320 0V300"/></g>
+<g transform="translate(150 46)"><path d="M50 0 C80 0 100 22 100 50 C100 72 86 82 80 98 H20 C14 82 0 72 0 50 C0 22 20 0 50 0Z" fill="#f6d77a"/><rect x="22" y="104" width="56" height="10" rx="3" fill="#c9d3dd"/><rect x="26" y="118" width="48" height="10" rx="3" fill="#c9d3dd"/><path d="M38 60 l12 -18 l12 18 l-12 18z" fill="none" stroke="#b07a17" stroke-width="3"/></g>
+<g fill="none" stroke-width="8" stroke-linecap="round"><path d="M60 230 h70" stroke="#8cc63f"/><path d="M270 230 h70" stroke="#8cc63f"/></g>
+<g fill="none" stroke="#e9eef3" stroke-width="6"><rect x="120" y="212" width="62" height="36" rx="18"/><rect x="218" y="212" width="62" height="36" rx="18"/></g>
+<path d="M186 230 h28" stroke="#f6d77a" stroke-width="4" stroke-dasharray="5 5"/>
+<g fill="#f6d77a"><circle cx="200" cy="198" r="4"/><circle cx="188" cy="206" r="2.5"/><circle cx="213" cy="205" r="2.5"/></g>
+</svg>
