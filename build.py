@@ -130,6 +130,10 @@ def page(head, body, title, active, desc=None, lang="fr", file=None):
     sprite = h.count('id="bow"')
     main_html = blank_links("<main>\n" + body + "\n</main>\n" + FOOTER)
     out = localise(h + header(active, lang, file) + main_html, lang, file or active) if sprite else None
+    import hashlib
+    for asset in ("style.css", "main.js"):
+        v = hashlib.md5((ROOT / asset).read_bytes()).hexdigest()[:8]
+        out = re.sub(r'((?:\.\./)?%s)"' % re.escape(asset), r'\1?v=%s"' % v, out)
     return clean_urls(out)
 
 
