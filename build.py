@@ -46,10 +46,19 @@ def title_text(t):
 
 def header(active, lang="fr", file=None):
     cur = ' aria-current="page"'
-    links = "\n".join(
-        '      <a href="%s"%s>%s</a>' % (href, cur if href == active else "", bi(fr, en))
-        for href, fr, en in NAV
-    )
+    items = []
+    for href, fr, en in NAV:
+        a = '<a href="%s"%s>%s</a>' % (href, cur if href == active else "", bi(fr, en))
+        if href == "index.html":
+            sub = "".join(
+                '<a href="%s.html"%s><span class="dd-n">%02d</span>%s</a>' % (
+                    slug, cur if slug + ".html" == file else "", i, title_html(t))
+                for i, (slug, t, *_rest) in enumerate(PROJECTS, 1))
+            a = ('<div class="dd">%s<button class="dd-toggle" aria-label="Projets" aria-expanded="false">'
+                 '<svg viewBox="0 0 12 12" width="10" height="10"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>'
+                 '<div class="dd-menu">%s</div></div>') % (a, sub)
+        items.append("      " + a)
+    links = "\n".join(items)
     file = file or active
     other = ("../" + file) if lang == "en" else ("en/" + file)
     olang = "fr" if lang == "en" else "en"

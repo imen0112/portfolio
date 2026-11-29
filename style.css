@@ -392,7 +392,7 @@ main>.project:first-child,main>.sec:first-child,main>.contact:first-child{paddin
   .work-head{grid-template-columns:1fr}
 }
 @media (max-width:720px){
-  .cards{gap:36px}
+  .cards{gap:36px;grid-template-columns:1fr}
   .cards .card{grid-column:1/-1!important}
   .cards .card .card-img{aspect-ratio:4/3!important}
   .g-5{grid-template-columns:1fr 1fr}
@@ -512,3 +512,29 @@ a.lang{text-decoration:none}
 .ad.gp b{background:#10a37f;color:#fff}
 .ad.gm b{background:linear-gradient(135deg,#4285f4,#9b72cb,#d96570);color:#fff}
 .top{background:rgba(251,246,242,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+
+/* projects dropdown */
+.dd{position:relative;display:flex;align-items:center;gap:2px}
+.dd-toggle{background:none;border:0;color:var(--cocoa-2);cursor:pointer;padding:6px 4px;display:grid;place-items:center;transition:transform .3s var(--ease)}
+.dd-menu{position:absolute;top:100%;left:-18px;min-width:250px;padding:10px;margin-top:10px;background:var(--white);border-radius:16px;box-shadow:0 24px 50px -18px rgba(43,29,26,.35),0 0 0 1px var(--line);opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .25s var(--ease),transform .25s var(--ease),visibility .25s}
+.dd-menu::before{content:"";position:absolute;left:0;right:0;top:-14px;height:14px}
+.dd:hover .dd-menu,.dd:focus-within .dd-menu,.dd.open .dd-menu{opacity:1;visibility:visible;transform:none}
+.dd:hover .dd-toggle,.dd.open .dd-toggle{transform:rotate(180deg)}
+.nav .dd-menu a{display:flex;gap:12px;align-items:baseline;padding:9px 12px;border-radius:10px;font-size:.95rem;color:var(--cocoa);white-space:nowrap}
+.nav .dd-menu a::after{display:none}
+.nav .dd-menu a:hover,.nav .dd-menu a[aria-current="page"]{background:var(--paper-2);color:var(--rose-deep)}
+.dd-n{font-family:var(--serif);font-style:italic;color:var(--rose);font-size:.85rem;min-width:20px}
+@media (max-width:720px){
+  .dd{flex-wrap:wrap;width:100%}
+  .dd-menu{position:static;opacity:1;visibility:visible;transform:none;box-shadow:none;background:none;padding:4px 0 0 6px;margin:0;width:100%;min-width:0;display:none}
+  .dd.open .dd-menu{display:block}
+  .nav .dd-menu a{font-size:1rem;padding:7px 8px}
+  .nav{max-height:calc(100svh - 72px);overflow:auto}
+}
+@media (max-width:1020px){
+  .br-grid{grid-template-columns:1fr 1fr}
+  .br-grid .br-logo{grid-column:1/-1;aspect-ratio:16/7}
+  .mm{grid-template-columns:1fr}
+  .mm-logo{width:160px}
+  .case-media .grid{width:100%}
+}

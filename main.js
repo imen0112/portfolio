@@ -9,6 +9,12 @@
   document.querySelector('.menu-btn').addEventListener('click', () => nav.classList.toggle('open'));
   nav.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', () => nav.classList.remove('open')));
 
+  // projects dropdown (tap / keyboard)
+  document.querySelectorAll('.dd-toggle').forEach(t => t.addEventListener('click', e => {
+    e.stopPropagation(); const d = t.closest('.dd'); const o = d.classList.toggle('open'); t.setAttribute('aria-expanded', o);
+  }));
+  document.addEventListener('click', e => { if (!e.target.closest('.dd')) document.querySelectorAll('.dd.open').forEach(d => d.classList.remove('open')); });
+
   // reveal
   const io = new IntersectionObserver((es) => es.forEach(e => {
     if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
