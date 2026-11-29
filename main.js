@@ -36,6 +36,30 @@
     v.addEventListener('volumechange', () => { if (!v.muted) vids.forEach(o => { if (o !== v) o.muted = true; }); });
   });
 
+  // always-visible play/pause + sound buttons on every video
+  const ICON = {
+    play: '<svg viewBox="0 0 24 24" width="16" height="16"><path d="M7 5l12 7-12 7z" fill="currentColor"/></svg>',
+    pause: '<svg viewBox="0 0 24 24" width="16" height="16"><path d="M6 5h4v14H6zM14 5h4v14h-4z" fill="currentColor"/></svg>',
+    off: '<svg viewBox="0 0 24 24" width="16" height="16"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
+    on: '<svg viewBox="0 0 24 24" width="16" height="16"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>'
+  };
+  vids.forEach(v => {
+    const host = v.parentElement; host.classList.add('vhost');
+    const bar = document.createElement('div'); bar.className = 'vctl';
+    const bp = document.createElement('button'); bp.type = 'button';
+    const bs = document.createElement('button'); bs.type = 'button';
+    const sync = () => {
+      bp.innerHTML = v.paused ? ICON.play : ICON.pause; bp.setAttribute('aria-label', v.paused ? 'Lecture / Play' : 'Pause');
+      bs.innerHTML = v.muted ? ICON.off : ICON.on; bs.setAttribute('aria-label', v.muted ? 'Activer le son / Sound on' : 'Couper le son / Mute');
+    };
+    bp.addEventListener('click', e => { e.stopPropagation(); v.paused ? v.play().catch(() => {}) : v.pause(); });
+    bs.addEventListener('click', e => { e.stopPropagation(); v.muted = !v.muted; if (!v.muted && v.paused) v.play().catch(() => {}); });
+    ['play', 'pause', 'volumechange'].forEach(ev => v.addEventListener(ev, () => vids.forEach(() => {}) || sync()));
+    bar.append(bp, bs); host.appendChild(bar); sync();
+    v.addEventListener('volumechange', () => document.querySelectorAll('.vctl').forEach(b => b.dispatchEvent(new Event('sync'))));
+    bar.addEventListener('sync', sync);
+  });
+
   // lightbox
   const lb = document.querySelector('.lb');
   const lbImg = lb.querySelector('img');

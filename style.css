@@ -547,3 +547,9 @@ a.lang{text-decoration:none}
 .sectors{padding-top:26px;border-top:1px solid rgba(251,246,242,.16)}
 video::-webkit-media-controls-panel{background-image:linear-gradient(transparent,rgba(0,0,0,.45))}
 .phone video{display:block}
+.vhost{position:relative}
+.vctl{position:absolute;top:12px;right:12px;display:flex;gap:6px;z-index:3}
+.phone .vctl{top:20px;right:20px}
+.browser .vctl{top:44px}
+.vctl button{width:34px;height:34px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;background:rgba(255,251,248,.92);color:#2b1d1a;box-shadow:0 4px 12px rgba(0,0,0,.25);transition:transform .2s,background .2s}
+.vctl button:hover{transform:scale(1.08);background:#fff}
