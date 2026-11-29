@@ -597,3 +597,4 @@ video::-webkit-media-controls-panel{background-image:linear-gradient(transparent
 @media (max-width:1020px){.cert-grid{grid-template-columns:1fr 1fr}.eng{grid-template-columns:1fr;gap:14px}}
 @media (max-width:720px){.cert-grid{grid-template-columns:1fr}}
 .eng-skills{margin-top:12px}
+.flow.f4{grid-template-columns:repeat(4,1fr)} @media (max-width:1020px){.flow.f4{grid-template-columns:1fr 1fr}} @media (max-width:720px){.flow.f4{grid-template-columns:1fr}}
