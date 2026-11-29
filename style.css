@@ -538,3 +538,10 @@ a.lang{text-decoration:none}
   .mm-logo{width:160px}
   .case-media .grid{width:100%}
 }
+.fit-row{grid-template-columns:repeat(3,1fr)}
+.fit-item:nth-child(4){padding-left:0;border-left:0}
+.fit-item:nth-child(n+4){border-top:1px solid rgba(251,246,242,.16)}
+.sectors{color:#d8c6c0;font-size:.9rem;padding:0 0 34px}
+.sectors>span:first-child{color:var(--blush);font-weight:700;margin-right:6px}
+.lng{grid-template-columns:90px 1fr 110px}
+.sectors{padding-top:26px;border-top:1px solid rgba(251,246,242,.16)}
