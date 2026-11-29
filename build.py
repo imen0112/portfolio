@@ -47,7 +47,7 @@ def title_text(t):
 def header(active, lang="fr", file=None):
     cur = ' aria-current="page"'
     links = "\n".join(
-        '      <a href="%s"%s target="_blank" rel="noopener">%s</a>' % (href, cur if href == active else "", bi(fr, en))
+        '      <a href="%s"%s>%s</a>' % (href, cur if href == active else "", bi(fr, en))
         for href, fr, en in NAV
     )
     file = file or active
@@ -56,7 +56,7 @@ def header(active, lang="fr", file=None):
     olabel = "Version française" if lang == "en" else "English version"
     return f'''<header class="top">
   <div class="wrap">
-    <a class="brand" href="index.html" target="_blank" rel="noopener"><svg class="bmark" viewBox="0 0 40 24" aria-hidden="true"><use href="#bow"/></svg>Imen <i>Ketata</i></a>
+    <a class="brand" href="index.html"><svg class="bmark" viewBox="0 0 40 24" aria-hidden="true"><use href="#bow"/></svg>Imen <i>Ketata</i></a>
     <button class="menu-btn" aria-label="Menu">Menu</button>
     <nav class="nav">
 {links}
@@ -83,7 +83,11 @@ FOOTER = '''<footer class="site-foot">
 def blank_links(html):
     def fix(m):
         tag = m.group(0)
-        if "target=" in tag or 'href="#' in tag or 'href="mailto:' in tag:
+        m = re.search(r'href="([^"]*)"', tag)
+        href = m.group(1) if m else ""
+        external = href.startswith("http") or href.endswith(".pdf")
+        tag = re.sub(r'\s+target="_blank"(\s+rel="noopener")?', "", tag)
+        if not external:
             return tag
         return tag[:-1] + ' target="_blank" rel="noopener">'
     return re.sub(r'<a\s[^>]*>', fix, html)
