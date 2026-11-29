@@ -21,23 +21,19 @@
   }), { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
   document.querySelectorAll('.rv').forEach(el => io.observe(el));
 
-  // videos: play only when visible
+  // videos: autoplay muted when visible, unless the visitor paused it; native controls for play/pause/sound
+  const vids = [...document.querySelectorAll('video')];
   const vio = new IntersectionObserver((es) => es.forEach(e => {
     const v = e.target;
-    if (e.isIntersecting) { v.play().catch(() => {}); } else { v.pause(); }
+    if (e.isIntersecting) { if (!v.dataset.userPaused && v.hasAttribute('data-auto')) v.play().catch(() => {}); }
+    else if (!v.paused) { v.dataset.autoPause = '1'; v.pause(); }
   }), { threshold: 0.35 });
-  document.querySelectorAll('video[data-auto]').forEach(v => { v.muted = true; vio.observe(v); });
-
-  // sound toggles
-  document.querySelectorAll('.snd').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const v = btn.parentElement.querySelector('video');
-      const on = v.muted;
-      document.querySelectorAll('video').forEach(o => { o.muted = true; });
-      document.querySelectorAll('.snd').forEach(b => b.textContent = '🔇');
-      v.muted = !on; btn.textContent = on ? '🔊' : '🔇';
-      if (on) v.play().catch(() => {});
-    });
+  vids.forEach(v => {
+    if (v.hasAttribute('data-auto')) v.muted = true;
+    vio.observe(v);
+    v.addEventListener('pause', () => { if (v.dataset.autoPause) { delete v.dataset.autoPause; } else { v.dataset.userPaused = '1'; } });
+    v.addEventListener('play', () => { delete v.dataset.userPaused; });
+    v.addEventListener('volumechange', () => { if (!v.muted) vids.forEach(o => { if (o !== v) o.muted = true; }); });
   });
 
   // lightbox

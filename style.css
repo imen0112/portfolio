@@ -545,3 +545,5 @@ a.lang{text-decoration:none}
 .sectors>span:first-child{color:var(--blush);font-weight:700;margin-right:6px}
 .lng{grid-template-columns:90px 1fr 110px}
 .sectors{padding-top:26px;border-top:1px solid rgba(251,246,242,.16)}
+video::-webkit-media-controls-panel{background-image:linear-gradient(transparent,rgba(0,0,0,.45))}
+.phone video{display:block}
