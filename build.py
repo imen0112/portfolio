@@ -162,7 +162,7 @@ def main():
   <div class="wrap">
     <div class="work-head rv">
       <h2>{bi("Projets <em>sélectionnés</em>", "Selected <em>work</em>")}</h2>
-      <p>{bi("Des marques que j'ai co-fondées, accompagnées ou construites de A à Z, de l'identité visuelle jusqu'au code. Choisissez un projet.", "Brands I co-founded, supported or built end to end, from visual identity all the way to code. Pick a project.")}</p>
+      <p>{bi("Ma marque, mon poste actuel, et des marques pour qui j'ai fait le site, l'identité ou les vidéos.", "My own brand, my current job, and brands I made the website, identity or videos for.")}</p>
     </div>
     <div class="cards">
 {cards_html}
@@ -174,12 +174,12 @@ def main():
   <div class="wrap ai-grid">
     <div class="rv">
       <h2>{bi("L'IA au service <em>des process</em>", "AI that serves <em>the process</em>")}</h2>
-      <p>{bi("Je m'en sers là où elle fait gagner du temps, et je garde la main sur ce qui compte : rien n'est publié ni envoyé sans ma validation.", "I use it where it saves time and keep control of what matters: nothing is published or sent without my approval.")}</p>
+      <p>{bi("Je m'en sers pour ce qui prend du temps sans demander de jugement. Rien n'est publié ni envoyé sans ma relecture.", "I use it for work that takes time but no judgement. Nothing is published or sent before I have read it.")}</p>
     </div>
     <ol class="ai-list rv">
       <li><b>{bi("Prospection &amp; onboarding", "Prospecting &amp; onboarding")}</b><span>{bi("Chez Beauty-Pass, des agents Claude préparent les listes de prospects, les e-mails et les fiches web. Je relis et valide.", "At Beauty-Pass, Claude agents prepare prospect lists, e-mails and web pages. I review and approve.")}</span><a href="beauty-pass.html">Beauty-Pass →</a></li>
-      <li><b>{bi("Outils sur mesure", "Custom tools")}</b><span>{bi("Avec l'IA, j'ai construit seule l'ERP/CRM de Petit Savoir et la plateforme de devis du Raccordement, au lieu de payer un logiciel inadapté.", "With AI I built Petit Savoir's ERP/CRM and Le Raccordement's quote platform on my own, instead of paying for software that didn't fit.")}</span><a href="petit-savoir.html">Petit Savoir →</a></li>
-      <li><b>{bi("Contenu", "Content")}</b><span>{bi("Voix off, animation d'illustrations et montage plus rapides pour les reels, avec une direction créative qui reste humaine.", "Faster voice-over, illustration animation and editing for reels, with creative direction that stays human.")}</span><a href="kiarsy.html">Kiarsy →</a></li>
+      <li><b>{bi("Outils sur mesure", "Custom tools")}</b><span>{bi("Avec Claude Code, j'ai construit seule l'ERP/CRM de Petit Savoir et la plateforme de devis du Raccordement, au lieu de payer un logiciel qui ne correspondait pas.", "With Claude Code I built Petit Savoir's ERP/CRM and Le Raccordement's quote platform on my own, instead of paying for software that did not fit.")}</span><a href="petit-savoir.html">Petit Savoir →</a></li>
+      <li><b>{bi("Contenu", "Content")}</b><span>{bi("Voix off avec ElevenLabs, animation de nos illustrations, montage plus rapide. Le script et les choix créatifs restent les miens.", "Voice-over with ElevenLabs, animated illustrations, faster editing. The script and creative choices stay mine.")}</span><a href="kiarsy.html">Kiarsy →</a></li>
     </ol>
   </div>
 </section>'''
