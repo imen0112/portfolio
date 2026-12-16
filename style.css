@@ -864,3 +864,5 @@ button.pc:hover .pc-go .ar{transform:translateX(4px)}
 .ct .cvm{bottom:auto;top:calc(100% + 6px)}
 @media (max-width:640px){.ct-cv .cv-btn{grid-template-columns:minmax(0,1fr) auto;padding:16px 2px}.ct-cv .cv-btn small{display:none}}
 .ct .cvm{top:auto;bottom:calc(100% - 6px);right:0;left:auto}
+.is-sub{text-align:center;padding:0 28px;max-width:100%;box-sizing:border-box;line-height:1.6}
+@media (max-width:640px){.is-sub{font-size:.72rem;letter-spacing:.1em}.intro .intro-screen .is-name{font-size:clamp(2.4rem,12vw,3.4rem)}}
