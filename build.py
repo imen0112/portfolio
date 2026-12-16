@@ -12,7 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).parent
 SRC = ROOT / "src"
-SITE = "https://imen0112.github.io/portfolio/"
+SITE = "https://imenketata.ch/"
 
 # Main projects, in display order. Text fields are (fr, en).
 PROJECTS = [
@@ -182,7 +182,10 @@ def localise(html, lang, file):
         html = html.replace('<html lang="fr"', '<html lang="en"')
         html = html.replace('href="style.css"', 'href="../style.css"').replace('src="main.js"', 'src="../main.js"')
         html = html.replace('"assets/', '"../assets/').replace("url(assets/", "url(../assets/")
-    alt = (f'<link rel="alternate" hreflang="fr" href="{SITE}{file}">\n'
+    page_url = f"{SITE}{'en/' if lang == 'en' else ''}{file}"
+    html = re.sub(r'<meta property="og:url" content="[^"]*">', f'<meta property="og:url" content="{page_url}">', html)
+    alt = (f'<link rel="canonical" href="{page_url}">\n'
+           f'<link rel="alternate" hreflang="fr" href="{SITE}{file}">\n'
            f'<link rel="alternate" hreflang="en" href="{SITE}en/{file}">\n')
     return html.replace("</head>", alt + "</head>", 1)
 
@@ -195,8 +198,8 @@ def clean_urls(html):
             return 'href="%s%s"' % (pre or "./", frag)
         return 'href="%s%s%s"' % (pre, name, frag)
     html = re.sub(r'href="((?:\.\./|en/)?)([a-z0-9-]+)\.html(#[^"]*)?"', fix, html)
-    html = re.sub(r'(https://imen0112\.github\.io/portfolio/(?:en/)?)index\.html', r'\1', html)
-    return re.sub(r'(https://imen0112\.github\.io/portfolio/(?:en/)?[a-z0-9-]+)\.html', r'\1', html)
+    html = re.sub(r'(https://imenketata\.ch/(?:en/)?)index\.html', r'\1', html)
+    return re.sub(r'(https://imenketata\.ch/(?:en/)?[a-z0-9-]+)\.html', r'\1', html)
 
 
 def page(head, body, title, lang, file, cls=""):
