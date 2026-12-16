@@ -863,3 +863,4 @@ button.pc:hover .pc-go .ar{transform:translateX(4px)}
 .ct .cvm a:hover{padding-left:12px;color:var(--ink)}
 .ct .cvm{bottom:auto;top:calc(100% + 6px)}
 @media (max-width:640px){.ct-cv .cv-btn{grid-template-columns:minmax(0,1fr) auto;padding:16px 2px}.ct-cv .cv-btn small{display:none}}
+.ct .cvm{top:auto;bottom:calc(100% - 6px);right:0;left:auto}
