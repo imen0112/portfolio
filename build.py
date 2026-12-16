@@ -557,7 +557,7 @@ if(w!==here){{localStorage.setItem(k,w);location.replace(new URL(w==="en"?"en/":
 <aside class="side">
   <div class="side-in">
     <div class="side-top">
-      <a class="me" href="#top"><span><b>Imen Ketata</b></span></a>
+      <a class="me" href="#top"><span><b>Imen <i>Ketata</i></b></span></a>
       <div class="lng-sw"><a href="{fr_href}" hreflang="fr" class="{"on" if lang == "fr" else ""}">FR</a><a href="{en_href}" hreflang="en" class="{"on" if lang == "en" else ""}">EN</a></div>
     </div>
     <p class="hello">{t(HERO["hello"])}</p>

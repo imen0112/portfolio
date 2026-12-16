@@ -866,3 +866,7 @@ button.pc:hover .pc-go .ar{transform:translateX(4px)}
 .ct .cvm{top:auto;bottom:calc(100% - 6px);right:0;left:auto}
 .is-sub{text-align:center;padding:0 28px;max-width:100%;box-sizing:border-box;line-height:1.6}
 @media (max-width:640px){.is-sub{font-size:.72rem;letter-spacing:.1em}.intro .intro-screen .is-name{font-size:clamp(2.4rem,12vw,3.4rem)}}
+/* corner name: tall editorial serif, "Ketata" in italic */
+.me b{font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-size:2.15rem;line-height:.95;letter-spacing:-.01em}
+.me b i{font-style:italic;padding-right:.08em}
+@media (max-width:640px){.me b{font-size:1.9rem}}
