@@ -284,3 +284,31 @@
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
 })();
+
+/* custom cursor: a small dot and a soft ring that follows, desktop only */
+(() => {
+  if (!matchMedia('(hover:hover) and (pointer:fine)').matches || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const dot = document.createElement('div'), ring = document.createElement('div');
+  dot.className = 'cur-dot'; ring.className = 'cur-ring';
+  document.body.append(ring, dot);
+  document.documentElement.classList.add('has-cur');
+  let x = innerWidth / 2, y = innerHeight / 2, rx = x, ry = y, shown = false;
+  addEventListener('mousemove', e => {
+    x = e.clientX; y = e.clientY;
+    dot.style.transform = `translate(${x}px,${y}px)`;
+    if (!shown) { shown = true; rx = x; ry = y; document.documentElement.classList.add('cur-on'); }
+    const t = e.target.closest('a,button,[data-win],[data-panel],.cert,summary,label,input,select,textarea,video');
+    ring.classList.toggle('big', !!t && !t.matches('input,textarea'));
+    const tile = e.target.closest('.pt');
+    ring.style.setProperty('--rc', tile ? getComputedStyle(tile).getPropertyValue('--bb') || '' : '');
+  }, { passive: true });
+  addEventListener('mousedown', () => ring.classList.add('press'));
+  addEventListener('mouseup', () => ring.classList.remove('press'));
+  document.addEventListener('mouseleave', () => document.documentElement.classList.remove('cur-on'));
+  document.addEventListener('mouseenter', () => document.documentElement.classList.add('cur-on'));
+  (function loop() {
+    rx += (x - rx) * 0.18; ry += (y - ry) * 0.18;
+    ring.style.transform = `translate(${rx}px,${ry}px)`;
+    requestAnimationFrame(loop);
+  })();
+})();
