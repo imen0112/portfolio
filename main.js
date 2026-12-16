@@ -80,6 +80,42 @@
     addEventListener('scroll', up, { passive: true }); up();
   }
 
+  // opening animation: click or key skips it
+  if (root.classList.contains('intro')) {
+    const skip = () => root.classList.add('intro-skip');
+    addEventListener('pointerdown', skip, { once: true }); addEventListener('keydown', skip, { once: true });
+    setTimeout(() => root.classList.remove('intro'), 3200);
+  }
+
+  // children of grids and strips appear one after another
+  document.querySelectorAll('.grid.rv, .strip.rv, .flow.rv, .skills, .recos.rv, .t-groups, .scenarios, .fig-row.rv').forEach(g => {
+    g.classList.add('stagger');
+    if (!g.classList.contains('rv')) g.classList.add('rv');
+    [...g.children].forEach((c, i) => c.style.setProperty('--i', i));
+  });
+  document.querySelectorAll('.skills .skill.rv').forEach(s => s.classList.remove('rv'));
+  document.querySelectorAll('.index li').forEach((li, i) => li.style.transitionDelay = (Math.min(i, 6) * 60) + 'ms');
+
+  // header slides away while reading down, comes back on the way up
+  let lastY = scrollY;
+  addEventListener('scroll', () => {
+    const y = scrollY, open = document.querySelector('.nav.open');
+    top.classList.toggle('away', !open && y > 400 && y > lastY + 4);
+    if (y < lastY - 4 || y < 400) top.classList.remove('away');
+    lastY = y;
+  }, { passive: true });
+
+  // hero collage drifts slightly with scroll (desktop)
+  const pcs = [...document.querySelectorAll('.pc')];
+  if (pcs.length && matchMedia('(min-width:1081px)').matches && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
+    const speeds = [-.06, .05, -.09, .08, -.04];
+    let ticking = false;
+    addEventListener('scroll', () => {
+      if (ticking) return; ticking = true;
+      requestAnimationFrame(() => { const y = Math.min(scrollY, 900); pcs.forEach((p, i) => p.style.setProperty('--sy', (y * speeds[i % speeds.length]).toFixed(1) + 'px')); ticking = false; });
+    }, { passive: true });
+  }
+
   // reveal
   const io = new IntersectionObserver((es) => es.forEach(e => {
     if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }

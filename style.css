@@ -663,3 +663,69 @@ html[lang="fr"] .lang .l-fr,html[lang="en"] .lang .l-en{background:var(--ink);co
 }
 .case-wrap>*{min-width:0}
 @media (max-width:1080px){.case-wrap{grid-template-columns:minmax(0,1fr)}}
+
+/* ==========================================================
+   Motion
+   ========================================================== */
+/* opening animation (first page of a visit) */
+.intro-screen{display:none}
+.intro .intro-screen{display:block;position:fixed;inset:0;z-index:500;pointer-events:none}
+.is-ink{position:absolute;inset:0;background:var(--ink);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;animation:isUp .9s cubic-bezier(.76,0,.24,1) 1.55s forwards}
+.is-name{font-size:clamp(2.6rem,8vw,6.5rem);font-weight:700;letter-spacing:-.05em;line-height:1;display:flex;overflow:hidden;padding:.08em 0}
+.is-name span{display:inline-block;transform:translateY(105%);animation:isLetter .8s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(.15s + var(--l)*45ms)}
+.is-name span:nth-child(n+6){font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:-.02em;color:#ff9a80}
+.is-sub{font-size:.8rem;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.55);opacity:0;animation:isFade .6s ease .75s forwards}
+.is-line{width:min(220px,50vw);height:2px;background:rgba(255,255,255,.12);border-radius:2px;overflow:hidden;position:relative}
+.is-line::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--ps),var(--bp),var(--ki),var(--lr),var(--al));transform:scaleX(0);transform-origin:left;animation:isLoad 1.2s cubic-bezier(.6,0,.2,1) .3s forwards}
+.is-bars{position:absolute;inset:0;display:flex;z-index:-1}
+.is-bars i{flex:1;background:var(--c);transform:translateY(0);animation:isUp .8s cubic-bezier(.76,0,.24,1) forwards;animation-delay:calc(1.7s + var(--n,0)*60ms)}
+.is-bars i:nth-child(2){--n:1}.is-bars i:nth-child(3){--n:2}.is-bars i:nth-child(4){--n:3}.is-bars i:nth-child(5){--n:4}
+.intro .intro-screen{animation:isGone 0s linear 2.9s forwards}
+.intro.intro-skip .intro-screen{display:none}
+@keyframes isLetter{to{transform:none}}
+@keyframes isFade{to{opacity:1}}
+@keyframes isLoad{to{transform:scaleX(1)}}
+@keyframes isUp{to{transform:translateY(-101%)}}
+@keyframes isGone{to{visibility:hidden}}
+
+/* hero entrance (after the intro when it plays) */
+.hero .ld{animation:ldIn .9s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--d,0)*90ms + .1s)}
+.intro .hero .ld{animation-delay:calc(var(--d,0)*90ms + 2.05s)}
+.intro-skip .hero .ld{animation-delay:calc(var(--d,0)*60ms)}
+@keyframes ldIn{from{opacity:0;transform:translateY(26px)}}
+.hero .collage.ld{animation-name:ldCollage}
+@keyframes ldCollage{from{opacity:0;transform:translateY(40px) scale(.96)}}
+
+/* page-to-page transition (supporting browsers) */
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:vtOut .35s cubic-bezier(.4,0,1,1) both}
+::view-transition-new(root){animation:vtIn .5s cubic-bezier(0,0,.2,1) both}
+@keyframes vtOut{to{opacity:0;transform:translateY(-12px)}}
+@keyframes vtIn{from{opacity:0;transform:translateY(16px)}}
+
+/* staggered children */
+.js .rv.stagger{opacity:1;transform:none}
+.js .rv.stagger>*{opacity:0;transform:translateY(24px);transition:opacity .7s var(--ease),transform .8s var(--ease);transition-delay:calc(min(var(--i,0),8)*70ms)}
+.js .rv.stagger.in>*{opacity:1;transform:none}
+/* images settle in as they appear */
+.js .rv .tile img,.js .rv .browser img,.js .rv .phone img,.js .rv .phone video{transform:scale(1.06);transition:transform 1.4s var(--ease)}
+.js .rv.in .tile img,.js .rv.in .browser img,.js .rv.in .phone img,.js .rv.in .phone video{transform:none}
+.js .rv.in .tile:hover img{transform:scale(1.04)}
+/* headings: a coloured underline draws in */
+.sec-head h2 em,.page-hero h1 em{background-image:linear-gradient(currentColor,currentColor);background-repeat:no-repeat;background-position:0 92%;background-size:0 2px;transition:background-size 1s var(--ease) .3s}
+.sec-head.in h2 em,.page-hero h1 em{background-size:100% 2px}
+/* header hides while reading down, returns when scrolling up */
+.top{transition:transform .45s var(--ease),border-color .3s}
+.top.away{transform:translateY(-100%)}
+/* button arrows nudge */
+.btn span[aria-hidden],.arrow,.back{transition:transform .3s var(--ease)}
+.btn:hover span[aria-hidden]{transform:translateY(2px)}
+.back:hover{transform:translateX(-3px)}
+/* collage drifts with scroll */
+.pc{translate:0 var(--sy,0px)}
+
+@media (prefers-reduced-motion:reduce){
+  .hero .ld,.is-ink,.is-bars i{animation:none!important}
+  .js .rv.stagger>*,.js .rv .tile img,.js .rv .browser img,.js .rv .phone img{opacity:1!important;transform:none!important;transition:none!important}
+  @view-transition{navigation:none}
+}

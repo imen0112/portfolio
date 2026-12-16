@@ -26,7 +26,7 @@ PROJECTS = [
                  ("Ventes B2B : écoles, librairies, boutiques, duty-free", "B2B sales: schools, bookshops, shops, duty-free")],
          visual=("square", "assets/img/psw-eljem-contenu.webp", "phone", "assets/img/mobile-ps.webp")),
     dict(slug="beauty-pass", title="Beauty-Pass", color="bp",
-         role=("Assistante marketing & développement commercial", "Marketing & business development assistant"), period=("Depuis 2024", "Since 2024"),
+         role=("Marketing & développement commercial", "Marketing & business development"), period=("Depuis 2024", "Since 2024"),
          sector=("Beauté & bien-être", "Beauty & wellness"), site="beautypass.ch",
          summary=("Le passeport beauté de Suisse romande, avec un réseau de plus de 180 instituts partenaires. Je prospecte de nouveaux instituts et je fais vivre la marque en ligne.",
                   "French-speaking Switzerland's beauty pass, with a network of 180+ partner salons. I prospect new salons and keep the brand alive online."),
@@ -111,7 +111,13 @@ def header(lang, file):
     olang = "fr" if lang == "en" else "en"
     olabel = "Version française" if lang == "en" else "English version"
     cv = "assets/cv/Imen_Ketata_CV_EN.pdf" if lang == "en" else "assets/cv/Imen_Ketata_CV_FR.pdf"
-    return f'''<a class="skip" href="#main">{bi("Aller au contenu", "Skip to content")}</a>
+    letters = "".join(f'<span style="--l:{i}">{ch if ch != " " else "&nbsp;"}</span>' for i, ch in enumerate("Imen Ketata"))
+    intro = f'''<div class="intro-screen" aria-hidden="true">
+  <div class="is-ink"><p class="is-name">{letters}</p><p class="is-sub">Marketing · Brand · Business development</p><span class="is-line"></span></div>
+  <div class="is-bars"><i style="--c:var(--ps)"></i><i style="--c:var(--bp)"></i><i style="--c:var(--ki)"></i><i style="--c:var(--lr)"></i><i style="--c:var(--al)"></i></div>
+</div>
+'''
+    return intro + f'''<a class="skip" href="#main">{bi("Aller au contenu", "Skip to content")}</a>
 <header class="top">
   <div class="wrap top-in">
     <a class="brand" href="index.html"><span class="mark" aria-hidden="true">IK</span><span>Imen Ketata</span></a>
@@ -312,8 +318,6 @@ def case_page(i, p, body):
         detail = (f'<p class="aside-k">{did}</p>' + (ul.group(0) if ul else "")
                   + (tags.group(0) if tags else "") + (thesis.group(0) if thesis else "") + (links.group(0) if links else ""))
     tocs = f'<nav class="toc" aria-label="Sommaire"><p class="aside-k">{bi("Sur cette page", "On this page")}</p>{"".join(toc)}</nav>' if toc else ""
-    cover = f'<div class="case-cover rv">{peek(p)}</div>' if "visual" in p else ""
-    body = body.replace('<div class="case-main">', '<div class="case-main">\n' + cover, 1)
     return f'''<div class="wrap case-wrap" style="--c:var(--{p["color"]});--cs:var(--{p["color"]}-soft)">
 <aside class="case-aside"><div class="aside-in">
   <a class="back" href="index.html#projets">← {bi("Tous les projets", "All projects")}</a>
