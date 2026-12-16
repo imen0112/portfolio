@@ -411,7 +411,7 @@ SKILLS = [
     (("Vente & partenariats", "Sales & partnerships"), "bp",
      ("Prospection B2B, présentation de l'offre, onboarding de partenaires, prix par canal.", "B2B prospecting, pitching, partner onboarding, pricing by channel.")),
     (("Données & IA", "Data & AI"), "lr",
-     ("Suivi des KPI dans Power BI et Excel, agents IA qui automatisent les tâches répétitives.", "KPI tracking in Power BI and Excel, AI agents that automate repetitive work.")),
+     ("Suivi des KPI dans Power BI et Excel, agents IA qui automatisent les tâches répétitives. Je cherche où l'IA peut vraiment aider une entreprise : repérer les étapes qui font perdre du temps, les simplifier, et libérer l'équipe pour ce qui compte.", "KPI tracking in Power BI and Excel, AI agents that automate repetitive work. I look for where AI can truly help a business: spotting the steps that waste time, simplifying them, and freeing the team for what matters.")),
 ]
 
 TOOLS = [
