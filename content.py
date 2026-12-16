@@ -25,6 +25,14 @@ CATS = [
 ]
 CAT = dict(CATS)
 
+SHORT = {
+    "beauty-pass": "Beauty-Pass", "petit-savoir": "Petit Savoir", "le-raccordement": "Le Raccordement",
+    "alpen-health": "Alpen Health", "kiarsy": "Kiarsy", "the-bakers": "The Bakers", "brandsroom": "BrandsRoom",
+    "bovine": "Bovine Grill", "ha": ("Stage HA", "HA internship"), "hes-so": "MSc HES-SO", "almeria": ("Échange Almería", "Almería exchange"),
+    "ihec": "Bachelor IHEC", "recherche": ("Mémoire", "Thesis"), "enactus": "Enactus", "smart": "SMART Class",
+    "leo": "Leo Club", "acts": "ACTS",
+}
+
 # Ribbon: groups of rows of bars (target, name, start, end, colour) in decimal years.
 # A bar shorter than a year shows its name beside it, never cut.
 RIBBON_START, RIBBON_END = 2017, 2027
@@ -53,19 +61,19 @@ RIBBON = [
 # ---------------------------------------------------------------------------
 YEARS = [
     (2026, ("L'année du diplôme", "Graduation year"), [
-        dict(cat="rech", id="recherche", panel=True, color="re",
+        dict(cat="rech", id="recherche", panel=True, color="re", icon="scen:s1", contain=True,
              title=("Mémoire de Master", "Master's thesis"),
              org="HES-SO", when=("Août 2026 · note 5,4/6", "Aug 2026 · grade 5.4/6"),
              text=("Pourquoi les PME suisses de l'e-commerce peinent à adopter l'IA générative, et quatre futurs possibles pour 2040.",
                    "Why Swiss e-commerce SMEs struggle to adopt generative AI, and four possible futures for 2040."),
              cover="scen"),
-        dict(cat="edu", id="hes-so", panel=True, color="hs",
+        dict(cat="edu", id="hes-so", panel=True, color="hs", icon="hesso-logo", contain=True,
              title=("MSc en Business Administration", "MSc in Business Administration"),
              org=("HES-SO · orientation Prospective", "HES-SO · Strategic Foresight"), when=("Sept. 2023 – sept. 2026", "Sep 2023 – Sep 2026"),
              text=("Moyenne 4,9/6. À l'intérieur : la marque Moka Matcha créée en binôme, deux certifications Dataiku, et le mémoire.",
                    "Average 4.9/6. Inside: the Moka Matcha brand built in a pair, two Dataiku certifications, and the thesis."),
              cover="hesso"),
-        dict(cat="pro", id="kiarsy", panel=True, color="ki",
+        dict(cat="pro", id="kiarsy", panel=True, color="ki", icon="video:kiarsy-s26",
              title=("Kiarsy · création de contenu", "Kiarsy · content creation"),
              org="Kiarsy", when=("2026 · mission", "2026 · freelance"),
              text=("Le film de campagne Season 26 et des reels pour les programmes Flat6Labs et The Dot : idée, montage, motion et son.",
@@ -73,13 +81,13 @@ YEARS = [
              cover="video:kiarsy-s26"),
     ]),
     (2025, ("Des sites pour d'autres marques", "Websites for other brands"), [
-        dict(cat="pro", id="le-raccordement", panel=True, color="lr",
+        dict(cat="pro", id="le-raccordement", panel=True, color="lr", now=True, icon="shot-lr", since=("Mission depuis 2025", "Freelance since 2025"),
              title=("Le Raccordement", "Le Raccordement"),
              org=("Fabricant de raccords · Sfax", "Fittings manufacturer · Sfax"), when=("Depuis 2025 · mission", "Since 2025 · freelance"),
              text=("J'ai créé son site avec demande de devis, la plateforme qui gère et génère les devis, et le contenu de ses réseaux.",
                    "I built its website with quote requests, the platform that manages and generates the quotes, and its social media content."),
              cover="img:shot-lr"),
-        dict(cat="pro", id="alpen-health", panel=True, color="al",
+        dict(cat="pro", id="alpen-health", panel=True, color="al", icon="shot-alpen",
              title=("Alpen Health", "Alpen Health"),
              org=("Conseil santé / pharma", "Health / pharma consulting"), when=("2025 · mission", "2025 · freelance"),
              text=("J'ai créé son site, en anglais et en français : textes, design et formulaire de partenariat.",
@@ -87,7 +95,7 @@ YEARS = [
              cover="img:shot-alpen"),
     ]),
     (2024, ("Rejoindre Beauty-Pass", "Joining Beauty-Pass"), [
-        dict(cat="pro", id="beauty-pass", panel=True, color="bp", big=True,
+        dict(cat="pro", id="beauty-pass", panel=True, color="bp", big=True, now=True, icon="bp-post-1-couverture", since=("Rejoint en sept. 2024", "Joined Sep 2024"),
              title=("Beauty-Pass", "Beauty-Pass"),
              org=("Marketing & développement commercial · Lausanne", "Marketing & business development · Lausanne"),
              when=("Depuis sept. 2024 · temps partiel", "Since Sep 2024 · part-time"),
@@ -96,32 +104,32 @@ YEARS = [
              cover="imgs:bp-post-1-couverture,bp-qoqa-visual,bp-car12"),
     ]),
     (2023, ("Créer ma propre marque", "Starting my own brand"), [
-        dict(cat="pro", id="petit-savoir", panel=True, color="ps", big=True,
+        dict(cat="pro", id="petit-savoir", panel=True, color="ps", big=True, now=True, icon="psp-gmo-ouvert", since=("Co-fondée en août 2023", "Co-founded Aug 2023"),
              title=("Petit Savoir", "Petit Savoir"),
              org=("Co-fondatrice · marque de jeux éducatifs", "Co-founder · educational games brand"),
              when=("Depuis août 2023", "Since Aug 2023"),
              text=("Des coffrets puzzle illustrés qui racontent aux enfants les monuments de la Tunisie. Je porte la marque, le contenu, les ventes B2B et les outils de gestion.",
                    "Illustrated puzzle boxes that tell children the story of Tunisia's monuments. I run the brand, the content, B2B sales and the management tools."),
              cover="imgs:psp-gmo-ouvert,psp-eljem-ferme,psp-dougga-contenu"),
-        dict(cat="edu", id="almeria",
+        dict(cat="edu", id="almeria", color="hs", glyph="ES",
              title=("Semestre d'échange", "Exchange semester"),
              org=("Université d'Almería · Espagne", "University of Almería · Spain"), when=("Févr. – juin 2023", "Feb – Jun 2023"),
              text=("Six mois d'échange à la fin du bachelor : création d'entreprise et gestion de projet.",
                    "Six months abroad at the end of my bachelor's: business creation and project management.")),
     ]),
     (2022, ("Premiers postes en marketing", "First marketing roles"), [
-        dict(cat="pro", id="bovine",
+        dict(cat="pro", id="bovine", color="ar", glyph="BG",
              title=("Community Manager", "Community Manager"),
              org=("Restaurant Bovine Grill · Portugal, à distance", "Bovine Grill restaurant · Portugal, remote"),
              when=("Sept. 2022 – avr. 2023", "Sep 2022 – Apr 2023"),
              text=("J'ai lancé seule les réseaux sociaux du restaurant, avec un calendrier éditorial mensuel ajusté chaque mois selon les chiffres d'engagement.",
                    "I launched the restaurant's social media on my own, with a monthly content calendar adjusted every month from engagement figures.")),
-        dict(cat="pro", id="ha",
+        dict(cat="pro", id="ha", color="ar", glyph="HA",
              title=("Stage marketing", "Marketing internship"),
              org=("HA · Tunisie", "HA · Tunisia"), when=("Juil. – août 2022", "Jul – Aug 2022"),
              text=("Analyse du merchandising en magasin et rapport de recommandations, pour mon projet de fin d'études.",
                    "In-store merchandising analysis and a recommendations report, for my final-year project.")),
-        dict(cat="pro", id="brandsroom",
+        dict(cat="pro", id="brandsroom", color="ar", icon="br-logo",
              title=("BrandsRoom · logo et réseaux sociaux", "BrandsRoom · logo and social media"),
              org=("Importateur alimentaire · Tunisie", "Food importer · Tunisia"), when=("2022", "2022"),
              text=("J'ai dessiné le logo de la marque et créé le contenu de son compte Instagram.",
@@ -129,7 +137,7 @@ YEARS = [
              imgs=["br-logo", "br-feed", "br-packs"], link=("https://www.instagram.com/brandsroom.tn/", "instagram.com/brandsroom.tn")),
     ]),
     (2021, ("Lancer une marque sur les réseaux", "Launching a brand on social media"), [
-        dict(cat="pro", id="the-bakers", panel=True, color="ar",
+        dict(cat="pro", id="the-bakers", panel=True, color="ar", icon="bk-c1",
              title=("The Bakers", "The Bakers"),
              org=("AEA Distribution · Tunisie", "AEA Distribution · Tunisia"),
              when=("Nov. 2021 – avr. 2022", "Nov 2021 – Apr 2022"),
@@ -138,13 +146,13 @@ YEARS = [
              cover="imgs:bk-c1,bk-s1,bk-c4"),
     ]),
     (2020, ("Études et engagement", "Studies and volunteering"), [
-        dict(cat="edu", id="ihec",
+        dict(cat="edu", id="ihec", color="hs", glyph="IHEC",
              title=("Bachelor en sciences de gestion, Marketing", "Bachelor in Management, Marketing"),
              org="IHEC Sfax · Tunisie", when=("Sept. 2020 – janv. 2023", "Sep 2020 – Jan 2023"),
              text=("Marketing, études de marché, comportement du consommateur, communication. En parallèle, une formation certifiante en UX/UI Design à l'Orange Digital Center (févr. 2022).",
                    "Marketing, market research, consumer behaviour, communication. Alongside it, a certified UX/UI Design course at Orange Digital Center (Feb 2022)."),
              certs=[("Orange_Digital_Center_UX_UI_2022", ("UX/UI Design · Orange Digital Center", "UX/UI Design · Orange Digital Center"))]),
-        dict(cat="asso", id="enactus",
+        dict(cat="asso", id="enactus", color="ar", icon="cert:Enactus_Tunisia_Attestation_2023",
              title=("Enactus · Gestion de projet", "Enactus · Project management"),
              org="Enactus IHEC Sfax", when=("Oct. 2020 – sept. 2022", "Oct 2020 – Sep 2022"),
              text=("Un projet d'entrepreneuriat social contre le manque de fourrage pour les éleveurs, porté jusqu'en <b>demi-finale nationale</b>. Prix <b>Member of the Year</b>.",
@@ -152,7 +160,7 @@ YEARS = [
              certs=[("Enactus_Tunisia_Attestation_2023", ("Attestation Enactus Tunisia", "Enactus Tunisia certificate")),
                     ("Enactus_IHEC_Sfax_Attestation_activite", ("Attestation d'activité", "Activity certificate"))],
              link=("https://www.facebook.com/photo.php?fbid=1936977246461854&amp;set=pb.100063840961016.-2207520000&amp;type=3", ("Voir la publication", "See the post"))),
-        dict(cat="asso", id="smart",
+        dict(cat="asso", id="smart", color="ar", icon="cert:Leo_Mediterranee_Alpha_Remerciement",
              title=("Leo Club · Head of Action « SMART Class »", "Leo Club · Head of Action “SMART Class”"),
              org="Leo Club Sfax Méditerranée", when=("Sept. 2020", "Sep 2020"),
              text=("J'ai mené le lancement de la première « SMART Class » en Tunisie, une salle de classe équipée pour une école. Prix <b>Action of the Year</b> à la Leos Convention.",
@@ -161,7 +169,7 @@ YEARS = [
              link=("https://www.facebook.com/media/set/?set=a.1179291902261828&amp;type=3", ("Voir l'album", "See the album"))),
     ]),
     (2018, ("Les premiers projets associatifs", "First volunteer projects"), [
-        dict(cat="asso", id="leo",
+        dict(cat="asso", id="leo", color="ar", icon="cert:Leo_Club_Sfax_Mediterranee_Affiliation_2018",
              title=("Membre du Leo Club", "Leo Club member"),
              org=("Leo Club Sfax Méditerranée · Lions Clubs International", "Leo Club Sfax Méditerranée · Lions Clubs International"),
              when=("2018 – 2020", "2018 – 2020"),
@@ -171,7 +179,7 @@ YEARS = [
                     ("Leo_Club_Sfax_Mediterranee_Alpha_Affiliation_2019", ("Affiliation 2019", "Membership 2019"))]),
     ]),
     (2017, ("Là où tout commence", "Where it all starts"), [
-        dict(cat="asso", id="acts",
+        dict(cat="asso", id="acts", color="ar", icon="cert:ACTS_Lettre_de_remerciement_2017",
              title=("ACTS · don de matériel nautique", "ACTS · sailing equipment donation"),
              org=("Association des Compétences Tunisiennes en Suisse", "Association of Tunisian Professionals in Switzerland"),
              when="2017",

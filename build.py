@@ -5,7 +5,7 @@ import hashlib
 from pathlib import Path
 
 from content import (HERO, FIGURES, RIBBON, RIBBON_START, RIBBON_END, YEARS, CATS, CAT, PANELS,
-                     VIDEO_CAPTIONS, SCENARIOS, SKILLS, TOOLS, LANGS, CERTS, FLOWS)
+                     VIDEO_CAPTIONS, SCENARIOS, SKILLS, TOOLS, LANGS, CERTS, FLOWS, SHORT)
 
 PROD_CAPTIONS = {
     "psp-eljem-ferme": ("El Jem · coffret fermé", "El Jem · closed box"),
@@ -140,7 +140,7 @@ def ribbon():
                 cls = "bar" + (" now" if b >= RIBBON_END else "") + (" out" + side if b - a < 1 else "")
                 bs.append(f'<a class="{cls}" href="#{target}" style="--l:{left:.2f}%;--w:{width:.2f}%;--c:var(--{color})" title="{plain(name)}"><span>{t(name)}</span></a>')
             rs.append(f'<div class="lane-t">{"".join(bs)}</div>')
-        groups.append(f'<div class="lane" data-cat="{cat}"><button class="lane-n" type="button" data-filter="{cat}">{t(CAT[cat])}</button><div class="lane-rows">{"".join(rs)}</div></div>')
+        groups.append(f'<div class="lane" data-cat="{cat}"><button class="lane-n" type="button" data-cat-go="{cat}">{t(CAT[cat])}</button><div class="lane-rows">{"".join(rs)}</div></div>')
     return f'''<div class="ribbon">
   <div class="rb-scroll"><div class="rb-in">
     <div class="rb-years"><span class="lane-n"></span><div>{years}</div></div>
@@ -222,6 +222,131 @@ def timeline():
   <div class="yr-items">{"".join(entry(e) for e in items)}</div>
 </section>''')
     return "".join(out)
+
+
+# ---------------------------------------------------------------------------
+# The "desktop": a computer screen where every step of the journey is an icon
+# that can be dragged and opened in a window. The dock switches category.
+# ---------------------------------------------------------------------------
+CAT_ICON = {
+    "pro": '<path d="M4 8h16v11H4zM9 8V5h6v3"/>',
+    "edu": '<path d="M3 9l9-4 9 4-9 4zM7 11v4c0 1.5 2.5 3 5 3s5-1.5 5-3v-4"/>',
+    "rech": '<path d="M10 4a6 6 0 1 1 0 12 6 6 0 0 1 0-12zM15 15l5 5"/>',
+    "asso": '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+}
+
+
+def items_by_cat():
+    flat = [e for _, _, items in YEARS for e in items]
+    out = {}
+    for c, _ in CATS:
+        es = [e for e in flat if e["cat"] == c]
+        order = ["beauty-pass", "petit-savoir", "le-raccordement"]
+        now = sorted([e for e in es if e.get("now")], key=lambda e: order.index(e["id"]) if e["id"] in order else 9)
+        out[c] = now + [e for e in es if not e.get("now")]
+    return out
+
+
+def icon_img(e):
+    i = e.get("icon", "")
+    if i.startswith("video:"):
+        return f'<img src="assets/video/{i[6:]}.jpg" alt="" loading="lazy">'
+    if i.startswith("scen:"):
+        return f'<img src="assets/scenarios/{i[5:]}.svg" alt="" loading="lazy">'
+    if i.startswith("cert:"):
+        return f'<img src="assets/certificats/{i[5:]}.webp" alt="" loading="lazy">'
+    if i:
+        return img(i)
+    return f'<b class="glyph">{e.get("glyph", "")}</b>'
+
+
+def win_media(e):
+    c = e.get("cover", "")
+    names = []
+    if c.startswith("imgs:"):
+        names = c[5:].split(",")
+    elif c.startswith("img:"):
+        names = [c[4:]]
+    elif c == "hesso":
+        names = ["mm-logo", "mm-coffee", "mm-matcha"]
+    if e.get("imgs"):
+        names = e["imgs"]
+    if names:
+        one = " one" if len(names) == 1 else ""
+        return f'<div class="ow-media{one}">' + "".join(zoom(n) for n in names[:3]) + "</div>"
+    if c.startswith("video:"):
+        n = c[6:]
+        return f'<div class="ow-media one"><video muted loop playsinline preload="none" poster="assets/video/{n}.jpg" data-src="assets/video/{n}.mp4"></video></div>'
+    if c == "scen":
+        return '<div class="ow-media scen">' + "".join(f'<img src="assets/scenarios/{sid}.svg" alt="" loading="lazy">' for sid, *_ in SCENARIOS) + "</div>"
+    return ""
+
+
+TODAY_PAIR = ("aujourd'hui", "today")
+
+
+def window(e, cat, i, n):
+    TODAY = t(TODAY_PAIR)
+    col = e.get("color", "ar")
+    live = f'<span class="live">{t(("en cours", "ongoing"))}</span>' if e.get("now") else ""
+    since = f'<p class="ow-since"><span>{t(e["since"])}</span><i></i><span>{TODAY}</span></p>' if e.get("now") else ""
+    extra = ""
+    if e.get("certs"):
+        extra += certs_html(e["certs"])
+    if e.get("link"):
+        href, label = e["link"]
+        extra += f'<a class="ext" href="{href}" target="_blank" rel="noopener">{t(label)} ↗</a>'
+    cta = (f'<button class="ow-open" type="button" data-panel="{e["id"]}">{t(("Ouvrir le projet complet", "Open the full project"))} {ARROW}</button>'
+           if e.get("panel") else "")
+    return f'''<article class="os-win" data-win="{e["id"]}" data-cat="{cat}" style="--c:var(--{col});--cs:var(--{col}-soft)" hidden aria-label="{plain(e["title"])}">
+  <header class="ow-bar">
+    <span class="ow-dots"><button class="ow-close" type="button" aria-label="Fermer / Close"></button><button class="ow-max" type="button" aria-label="Agrandir / Maximise"></button></span>
+    <span class="ow-t">{t(SHORT.get(e["id"], e["title"]))}</span>
+    <span class="ow-nav"><button type="button" data-step="-1" aria-label="Précédent / Previous">‹</button><span>{i + 1}/{n}</span><button type="button" data-step="1" aria-label="Suivant / Next">›</button></span>
+  </header>
+  <div class="ow-body">
+    {win_media(e)}
+    <p class="meta"><span class="tag t-{cat}">{t(CAT[cat])}</span><span>{t(e["when"])}</span>{live}</p>
+    <h3>{t(e["title"])}</h3>
+    <p class="org">{t(e["org"])}</p>
+    {since}
+    <p class="txt">{t(e["text"])}</p>
+    {extra}
+    {cta}
+  </div>
+</article>'''
+
+
+def desktop():
+    groups = items_by_cat()
+    sets, wins, dock = [], [], []
+    for c, label in CATS:
+        es = groups[c]
+        icons = []
+        for e in es:
+            col = e.get("color", "ar")
+            live = '<i class="ic-live"></i>' if e.get("now") else ""
+            few = not any(x.get("now") for x in es) and len(es) <= 4
+            cls = "ic" + (" contain" if e.get("contain") else "") + (" big" if e.get("now") or few else "")
+            icons.append(f'<button class="{cls}" type="button" data-item="{e["id"]}" style="--c:var(--{col})"><span class="ic-img">{icon_img(e)}{live}</span><span class="ic-n">{t(SHORT.get(e["id"], e["title"]))}</span></button>')
+        if any(e.get("now") for e in es):
+            icons.insert(0, f'<span class="os-lbl l-now">{t(("En cours", "Ongoing"))}</span><span class="os-lbl l-past">{t(("Missions terminées", "Past roles"))}</span>')
+        sets.append(f'<div class="os-set" data-set="{c}"{"" if c == "pro" else " hidden"}>{"".join(icons)}</div>')
+        wins += [window(e, c, i, len(es)) for i, e in enumerate(es)]
+        dock.append(f'<button type="button" class="os-folder{" on" if c == "pro" else ""}" data-cat="{c}"><span class="fd"><svg viewBox="0 0 24 24">{CAT_ICON[c]}</svg><em>{len(es)}</em></span><span>{t(label)}</span></button>')
+    return f'''<div class="os rv">
+  <div class="os-frame">
+    <div class="os-screen" data-cat="pro">
+      <div class="os-bar"><b>Imen&nbsp;OS</b><span class="os-where">{"".join(f'<span data-cat="{c}"{"" if c == "pro" else " hidden"}>{t(l)}</span>' for c, l in CATS)}</span><span class="os-hint">{t(("Glisse les icônes · clique pour ouvrir", "Drag the icons · click to open"))}</span><b class="os-clock" id="osclock"></b></div>
+      <div class="os-desk">
+        {"".join(sets)}
+        {"".join(wins)}
+      </div>
+      <nav class="os-dock" aria-label="Catégories / Categories">{"".join(dock)}</nav>
+    </div>
+  </div>
+  <div class="os-foot"></div>
+</div>'''
 
 
 def panel(pid, p):
@@ -348,15 +473,14 @@ def page(lang):
   <section class="intro">
     <div class="figs">{figures}</div>
     <div class="glance rv">
-      <div class="glance-h"><h2>{t(("Mon parcours, de 2017 à aujourd'hui", "My journey, from 2017 to today"))}</h2><p>{t(("Chaque barre mène à son étape.", "Each bar takes you to its step."))}</p></div>
+      <div class="glance-h"><h2>{t(("Mon parcours, de 2017 à aujourd'hui", "My journey, from 2017 to today"))}</h2><p>{t(("Chaque barre ouvre son projet sur l'écran ci-dessous.", "Each bar opens its project on the screen below."))}</p></div>
       {ribbon()}
     </div>
   </section>
 
   <section class="journey" id="parcours">
     <h2 class="sr">{t(("Parcours et projets", "Journey and projects"))}</h2>
-    {filters()}
-    {timeline()}
+    {desktop()}
   </section>
 
   <section class="skills" id="savoir-faire">
