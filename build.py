@@ -562,7 +562,6 @@ if(w!==here){{localStorage.setItem(k,w);location.replace(new URL(w==="en"?"en/":
     </div>
     <p class="hello">{t(HERO["hello"])}</p>
     <h1>{t(HERO["title"])}</h1>
-    <p class="lede">{t(HERO["lede"])}</p>
     <nav class="nav" aria-label="Sections">
       <a href="#parcours" data-sec="parcours"><span class="n">01</span>{t(("Parcours & projets", "Journey & projects"))}</a>
       <a href="#savoir-faire" data-sec="savoir-faire"><span class="n">02</span>{t(("Ce que j'apporte", "What I bring"))}</a>
