@@ -1,19 +1,84 @@
 (() => {
   const root = document.documentElement;
 
-  // header + menu
+  root.classList.add('js');
+  // header + mobile menu
   const top = document.querySelector('.top');
-  const onScroll = () => top.classList.toggle('scrolled', scrollY > 30);
+  const onScroll = () => top.classList.toggle('scrolled', scrollY > 10);
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
   const nav = document.querySelector('.nav');
-  document.querySelector('.menu-btn').addEventListener('click', () => nav.classList.toggle('open'));
-  nav.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', () => nav.classList.remove('open')));
+  const mb = document.querySelector('.menu-btn');
+  mb.addEventListener('click', () => { const o = nav.classList.toggle('open'); mb.setAttribute('aria-expanded', o); document.body.classList.toggle('menu-open', o); });
+  nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => { nav.classList.remove('open'); mb.setAttribute('aria-expanded', false); document.body.classList.remove('menu-open'); }));
 
-  // projects dropdown (tap / keyboard)
-  document.querySelectorAll('.dd-toggle').forEach(t => t.addEventListener('click', e => {
-    e.stopPropagation(); const d = t.closest('.dd'); const o = d.classList.toggle('open'); t.setAttribute('aria-expanded', o);
-  }));
-  document.addEventListener('click', e => { if (!e.target.closest('.dd')) document.querySelectorAll('.dd.open').forEach(d => d.classList.remove('open')); });
+  // project index: floating preview follows the cursor
+  if (matchMedia('(hover:hover) and (min-width:861px)').matches) {
+    document.querySelectorAll('.row').forEach(row => {
+      const pk = row.querySelector('.peek'); if (!pk) return;
+      const move = (e) => {
+        const w = pk.offsetWidth, h = pk.offsetHeight;
+        let x = e.clientX + 28, y = e.clientY - h / 2;
+        if (x + w > innerWidth - 16) x = e.clientX - w - 28;
+        y = Math.max(80, Math.min(y, innerHeight - h - 16));
+        row.style.setProperty('--px', x + 'px'); row.style.setProperty('--py', y + 'px');
+      };
+      row.addEventListener('mouseenter', e => { move(e); row.classList.add('peeking'); });
+      row.addEventListener('mousemove', move);
+      row.addEventListener('mouseleave', () => row.classList.remove('peeking'));
+    });
+  }
+
+  // case pages: highlight the section being read in the table of contents
+  const toc = [...document.querySelectorAll('.toc a')];
+  if (toc.length) {
+    const map = new Map(toc.map(a => [a.getAttribute('href').slice(1), a]));
+    const tio = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) { toc.forEach(a => a.classList.remove('on')); map.get(e.target.id)?.classList.add('on'); }
+    }), { rootMargin: '-20% 0px -70% 0px' });
+    map.forEach((a, id) => { const el = document.getElementById(id); if (el) tio.observe(el); });
+  }
+
+  // hero collage: gentle 3D tilt that follows the pointer
+  const col = document.querySelector('.collage');
+  if (col && matchMedia('(hover:hover) and (min-width:1081px)').matches && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
+    const inner = document.createElement('div'); inner.className = 'collage-in';
+    while (col.firstChild) inner.appendChild(col.firstChild); col.appendChild(inner);
+    const hero = document.querySelector('.hero');
+    hero.addEventListener('mousemove', e => {
+      const r = col.getBoundingClientRect();
+      const x = (e.clientX - (r.left + r.width / 2)) / r.width, y = (e.clientY - (r.top + r.height / 2)) / r.height;
+      inner.style.setProperty('--tx', (x * 7).toFixed(2) + 'deg'); inner.style.setProperty('--ty', (-y * 6).toFixed(2) + 'deg');
+    });
+    hero.addEventListener('mouseleave', () => { inner.style.setProperty('--tx', '0deg'); inner.style.setProperty('--ty', '0deg'); });
+  }
+
+  // key figures count up once when they come into view
+  const counters = [...document.querySelectorAll('[data-count]')];
+  if (counters.length && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
+    const cio = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return; cio.unobserve(e.target);
+      const el = e.target, end = +el.dataset.count, t0 = performance.now(), dur = 1100 + Math.min(end, 600);
+      const tick = (t) => { const k = Math.min(1, (t - t0) / dur); el.textContent = Math.round(end * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(tick); };
+      el.textContent = '0'; requestAnimationFrame(tick);
+    }), { threshold: .6 });
+    counters.forEach(c => cio.observe(c));
+  }
+
+  // Lausanne local time
+  const clock = document.getElementById('clock');
+  if (clock) {
+    const fmt = new Intl.DateTimeFormat('fr-CH', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Zurich' });
+    const upd = () => { clock.textContent = fmt.format(new Date()); }; upd(); setInterval(upd, 30000);
+  }
+
+  // case pages: reading progress in the project colour
+  const prog = document.querySelector('.pg-case .progress i');
+  if (prog) {
+    const cw = document.querySelector('.case-wrap');
+    if (cw) prog.style.setProperty('--pc', getComputedStyle(cw).getPropertyValue('--c'));
+    const up = () => { const h = document.documentElement.scrollHeight - innerHeight; prog.style.setProperty('--p', h > 0 ? (scrollY / h).toFixed(4) : 0); };
+    addEventListener('scroll', up, { passive: true }); up();
+  }
 
   // reveal
   const io = new IntersectionObserver((es) => es.forEach(e => {
@@ -30,6 +95,7 @@
   }), { threshold: 0.35 });
   vids.forEach(v => {
     if (v.hasAttribute('data-auto')) v.muted = true;
+    v.removeAttribute('controls'); v.addEventListener('click', () => v.paused ? v.play().catch(() => {}) : v.pause());
     vio.observe(v);
     v.addEventListener('pause', () => { if (v.dataset.autoPause) { delete v.dataset.autoPause; } else { v.dataset.userPaused = '1'; } });
     v.addEventListener('play', () => { delete v.dataset.userPaused; });
@@ -62,6 +128,7 @@
 
   // lightbox
   const lb = document.querySelector('.lb');
+  if (!('IntersectionObserver' in window)) document.querySelectorAll('.rv').forEach(el => el.classList.add('in'));
   const lbImg = lb.querySelector('img');
   document.querySelectorAll('.zoom').forEach(el => el.addEventListener('click', () => {
     const img = el.tagName === 'IMG' ? el : el.querySelector('img');
