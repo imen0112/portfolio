@@ -1,382 +1,404 @@
 #!/usr/bin/env python3
-"""Build the portfolio from src/.
-
-Edit content in src/pages/*.html (FR and EN spans side by side) and the project
-data below, then run:
-    python3 build.py
-Pages are written at the repository root (GitHub Pages serves them as-is).
-"""
+"""Builds the portfolio: index.html (FR) and en/index.html (EN), plus redirect
+stubs so every old URL (sent in applications) still lands on the right place."""
 import hashlib
-import re
 from pathlib import Path
 
+from content import (HERO, FIGURES, RIBBON, RIBBON_START, RIBBON_END, YEARS, KIND, PANELS,
+                     VIDEO_CAPTIONS, SCENARIOS, SKILLS, TOOLS, LANGS)
+
 ROOT = Path(__file__).parent
-SRC = ROOT / "src"
 SITE = "https://imenketata.ch/"
-
-# Main projects, in display order. Text fields are (fr, en).
-PROJECTS = [
-    dict(slug="petit-savoir", title="Petit Savoir", color="ps",
-         role=("Co-fondatrice", "Co-founder"), period=("Depuis 2023", "Since 2023"),
-         sector=("Jeux éducatifs", "Educational games"), site="petitsavoir.com",
-         summary=("Une marque de coffrets puzzle qui fait découvrir aux enfants les monuments de la Tunisie. J'en gère la marque, le contenu, le site, les ventes B2B et l'outil de gestion.",
-                  "A brand of puzzle boxes introducing children to Tunisia's landmarks. I run its brand, content, website, B2B sales and management tool."),
-         points=[("Identité de marque, contenu Instagram et site petitsavoir.com", "Brand identity, Instagram content and the petitsavoir.com website"),
-                 ("ERP/CRM sur mesure construit seule avec Claude Code", "Custom ERP/CRM built on my own with Claude Code"),
-                 ("Ventes B2B : écoles, librairies, boutiques, duty-free", "B2B sales: schools, bookshops, shops, duty-free")],
-         visual=("square", "assets/img/psw-eljem-contenu.webp", "phone", "assets/img/mobile-ps.webp")),
-    dict(slug="beauty-pass", title="Beauty-Pass", color="bp",
-         role=("Marketing & développement commercial", "Marketing & business development"), period=("Depuis 2024", "Since 2024"),
-         sector=("Beauté & bien-être", "Beauty & wellness"), site="beautypass.ch",
-         summary=("Le passeport beauté de Suisse romande, avec un réseau de plus de 180 instituts partenaires. Je prospecte de nouveaux instituts et je fais vivre la marque en ligne.",
-                  "French-speaking Switzerland's beauty pass, with a network of 180+ partner salons. I prospect new salons and keep the brand alive online."),
-         points=[("Prospection et signature d'instituts en Suisse romande", "Prospecting and signing salons across French-speaking Switzerland"),
-                 ("Fiches partenaires WordPress optimisées SEO", "SEO-optimised partner pages in WordPress"),
-                 ("Carrousels, reels, campagne QoQa et prospection assistée par Claude", "Carousels, reels, a QoQa campaign and Claude-assisted prospecting")],
-         visual=("phone", "assets/img/mobile-bp.webp", "post", "assets/img/bp-post-1-couverture.webp")),
-    dict(slug="le-raccordement", title="Le Raccordement", color="lr",
-         role=("Digital, web & marketing", "Digital, web & marketing"), period=("2025 – 2026", "2025 – 2026"),
-         sector=("Industrie", "Industry"), site="leraccordement.com",
-         summary=("Un fabricant tunisien de raccords à souder certifié ISO 9001. J'ai créé son site, sa plateforme de devis et je gère ses réseaux sociaux.",
-                  "An ISO 9001-certified Tunisian maker of butt-weld fittings. I built its website and quote platform and run its social media."),
-         points=[("Site bilingue FR/EN avec un catalogue de 558 références", "Bilingual FR/EN website with a 558-product catalogue"),
-                 ("Plateforme interne de devis et de PDF en Django", "Internal quote and PDF platform in Django"),
-                 ("Calendrier éditorial sur un an, carrousels techniques, vidéos d'atelier", "A full-year editorial calendar, technical carousels, workshop videos")],
-         visual=("browser", "assets/img/shot-lr.webp", "post", "assets/img/lrs-01.webp")),
-    dict(slug="alpen-health", title="Alpen Health", color="al",
-         role=("Identité de marque & site web", "Brand identity & website"), period=("2025 – 2026", "2025 – 2026"),
-         sector=("Santé & pharma", "Health & pharma"), site="alpen-health.com",
-         summary=("Un cabinet qui aide les laboratoires pharmaceutiques à s'implanter au Maghreb. J'ai créé son identité visuelle et son site bilingue.",
-                  "A firm helping pharmaceutical companies enter North Africa. I created its visual identity and bilingual website."),
-         points=[("Logo, palette, typographies, cartes de visite, présentation", "Logo, palette, typefaces, business cards, deck"),
-                 ("Site EN/FR : rédaction, design, formulaire de partenariat", "EN/FR website: copy, design, partnership form"),
-                 ("Mise en ligne avec déploiement automatique", "Launched with automatic deployment")],
-         visual=("browser", "assets/img/shot-alpen.webp", "phone", "assets/img/mobile-alpen.webp")),
-    dict(slug="kiarsy", title="Kiarsy", color="ki",
-         role=("Série de reels", "Reel series"), period=("2025 – 2026", "2025 – 2026"),
-         sector=("Vidéo & réseaux sociaux", "Video & social media"), site="",
-         summary=("Des reels réalisés avec l'équipe Kiarsy : le film de campagne de la saison 26 et des reels pour les programmes Flat6Labs et The Dot.",
-                  "Reels made with the Kiarsy team: the season 26 campaign film and reels for the Flat6Labs and The Dot programmes."),
-         points=[("Concept et script de chaque reel", "Concept and script for each reel"),
-                 ("Montage, motion design et étalonnage", "Editing, motion design and colour grading"),
-                 ("Voix off, musique et mixage par plateforme", "Voice-over, music and a mix per platform")],
-         visual=("reels", "assets/video/kiarsy-s26.jpg", "assets/video/kiarsy-dot.jpg", "assets/video/kiarsy-f6.jpg")),
-]
-
-# Secondary pages, shown as small cards.
-EXTRAS = [
-    dict(slug="recherche", title=("Recherche", "Research"), color="re",
-         role=("Mémoire de master · 2026", "Master's thesis · 2026"), period=("2026", "2026"),
-         sector=("IA générative & PME suisses", "Generative AI & Swiss SMEs"), site="",
-         summary=("L'adoption de l'IA générative dans les PME suisses de l'e-commerce : 12 entretiens, 4 scénarios pour 2040, 7 recommandations. Note 5,4/6.",
-                  "Generative AI adoption in Swiss e-commerce SMEs: 12 interviews, 4 scenarios for 2040, 7 recommendations. Grade 5.4/6."),
-         img="assets/scenarios/s1.svg"),
-    dict(slug="archives", title=("Premiers projets", "Early work"), color="ar",
-         role=("Logos, contenus & packaging", "Logos, content & packaging"), period=("2021 – 2025", "2021 – 2025"),
-         sector=("Agroalimentaire · études", "Food · study project"), site="",
-         summary=("The Bakers, BrandsRoom et Moka Matcha : lancements sur les réseaux, shootings, logos et une marque créée de zéro en master.",
-                  "The Bakers, BrandsRoom and Moka Matcha: social launches, shoots, logos and a brand built from scratch during my master's."),
-         img="assets/img/bk-c3.webp"),
-]
-
-ALL = PROJECTS + EXTRAS
-
-NAV = [
-    ("index.html#projets", "Projets", "Work"),
-    ("index.html#competences", "Compétences", "Skills"),
-    ("parcours.html", "Parcours", "Experience"),
-    ("#contact", "Contact", "Contact"),
-]
+EMAIL = "imen.ketata0112@gmail.com"
+LINKEDIN = "https://www.linkedin.com/in/imen-ketata-0112/"
+ARROW = '<svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m-5-6 6 6-6 6"/></svg>'
 
 
-def bi(fr, en=None):
-    if isinstance(fr, tuple):
-        fr, en = fr
-    if en is None or fr == en:
-        return fr
-    return f'<span lang="fr">{fr}</span><span lang="en">{en}</span>'
+def t(x):
+    """(fr, en) -> two language spans; a plain string stays as it is."""
+    if isinstance(x, (tuple, list)):
+        fr, en = x
+        if fr == en:
+            return fr
+        return f'<span lang="fr">{fr}</span><span lang="en">{en}</span>'
+    return x
 
 
-def esc(t):
-    return t.replace("&", "&amp;") if "&amp;" not in t else t
+def plain(x, lang="fr"):
+    if isinstance(x, (tuple, list)):
+        return x[0] if lang == "fr" else x[1]
+    return x
 
 
-def header(lang, file):
-    items = []
-    for href, fr, en in NAV:
-        cur = ' aria-current="page"' if href == file else ""
-        items.append(f'<a href="{href}"{cur}>{bi(fr, en)}</a>')
-    cv = "assets/cv/Imen_Ketata_CV_EN.pdf" if lang == "en" else "assets/cv/Imen_Ketata_CV_FR.pdf"
-    other = ("../" + file) if lang == "en" else ("en/" + file)
-    olang = "fr" if lang == "en" else "en"
-    olabel = "Version française" if lang == "en" else "English version"
-    cv = "assets/cv/Imen_Ketata_CV_EN.pdf" if lang == "en" else "assets/cv/Imen_Ketata_CV_FR.pdf"
+def ver(path):
+    return hashlib.md5((ROOT / path).read_bytes()).hexdigest()[:8]
+
+
+def img(name, alt="", cls=""):
+    alt = alt.replace('"', "&quot;")
+    c = f' class="{cls}"' if cls else ""
+    return f'<img src="assets/img/{name}.webp" alt="{alt}" loading="lazy" decoding="async"{c}>'
+
+
+def svg_logo(name):
+    s = (ROOT / f"assets/logos/{name}.svg").read_text()
+    return s[s.find("<svg"):]
+
+
+def video(name, wide=False):
+    cap = VIDEO_CAPTIONS.get(name, ("", ""))
+    return f'''<figure class="vid{' wide' if wide else ''}">
+  <div class="vid-box">
+    <video preload="none" playsinline poster="assets/video/{name}.jpg" src="assets/video/{name}.mp4"></video>
+    <button class="vid-big" type="button" aria-label="Lecture / Play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
+    <div class="vc">
+      <button class="vc-play" type="button" aria-label="Lecture / Play"><svg class="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><svg class="i-pause" viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
+      <button class="vc-back" type="button" aria-label="-5 s"><svg viewBox="0 0 24 24"><path d="M11 7 6 12l5 5M18 7l-5 5 5 5"/></svg></button>
+      <input class="vc-seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Avancer / reculer">
+      <button class="vc-fwd" type="button" aria-label="+5 s"><svg viewBox="0 0 24 24"><path d="m13 7 5 5-5 5M6 7l5 5-5 5"/></svg></button>
+      <span class="vc-t">0:00</span>
+      <button class="vc-mute" type="button" aria-label="Son / Sound"><svg class="i-on" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg><svg class="i-off" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zm15.6 3 2.1-2.1-1.4-1.4-2.1 2.1-2.1-2.1-1.4 1.4 2.1 2.1-2.1 2.1 1.4 1.4 2.1-2.1 2.1 2.1 1.4-1.4z"/></svg></button>
+      <button class="vc-fs" type="button" aria-label="Plein écran / Fullscreen"><svg viewBox="0 0 24 24"><path d="M5 5h5v2H7v3H5zm9 0h5v5h-2V7h-3zM5 14h2v3h3v2H5zm12 0h2v5h-5v-2h3z"/></svg></button>
+    </div>
+  </div>
+  <figcaption>{t(cap)}</figcaption>
+</figure>'''
+
+
+def zoom(n, alt=""):
+    return f'<button class="z" type="button" data-full="assets/img/{n}.webp" aria-label="Agrandir / Zoom">{img(n, alt)}</button>'
+
+
+def media(spec):
+    if not spec:
+        return ""
+    out = []
+    for part in spec.split("|"):
+        kind, _, val = part.partition(":")
+        names = [v for v in val.split(",") if v]
+        if kind == "videos":
+            out.append(f'<div class="vids n{len(names)}" style="--n:{len(names)}">' + "".join(video(n) for n in names) + "</div>")
+        elif kind == "video-wide":
+            out.append(video(names[0], wide=True))
+        elif kind == "imgs-s":
+            out.append(f'<div class="gal">' + "".join(zoom(n) for n in names) + "</div>")
+        elif kind == "img-wide":
+            out.append(f'<div class="shot">{zoom(names[0])}</div>')
+        elif kind == "img":
+            out.append(f'<div class="shot solo">{zoom(names[0])}</div>')
+        elif kind == "brand":
+            out.append(f'''<div class="brandboard">
+  <div class="bb bb-logo">{img("ps-logo", "Logo Petit Savoir")}<small>Logo</small></div>
+  <div class="bb bb-pal"><div><i style="--c:#f1d27a"></i><i style="--c:#e9b7a8"></i><i style="--c:#a9c7c9"></i><i style="--c:#9fb38a"></i><i style="--c:#c9a27e"></i></div><small>Palette</small></div>
+  <button class="bb bb-chars" type="button" data-full="assets/img/ps-persos.webp">{img("ps-persos", "Personnages")}<small>{t(("Personnages", "Characters"))}</small></button>
+  <button class="bb bb-pat" type="button" data-full="assets/img/ps-pattern.webp"><small>{t(("Motif intérieur", "Inner pattern"))}</small></button>
+  <button class="bb bb-photo" type="button" data-full="assets/img/ps-shot-cal.webp">{img("ps-shot-cal", "Calendrier Petit Savoir")}</button>
+</div>''')
+        elif kind == "flow":
+            steps = [
+                (("Prospection", "Prospecting"), ("Instituts repérés par canton, puis qualifiés.", "Salons found canton by canton, then qualified.")),
+                (("Premier contact", "First contact"), ("E-mails personnalisés et relances suivies.", "Personalised e-mails and tracked follow-ups.")),
+                (("Signature", "Signing"), ("Les infos du partenaire saisies une seule fois.", "Partner details entered once.")),
+                (("Mise en ligne", "Go live"), ("Fiche SEO, carrousel, base et dossier, en parallèle.", "SEO listing, carousel, database and file, in parallel.")),
+            ]
+            out.append('<ol class="flow">' + "".join(
+                f'<li><span>{i + 1}</span><b>{t(a)}</b><p>{t(b)}</p></li>' for i, (a, b) in enumerate(steps)) + "</ol>")
+        elif kind == "scen":
+            out.append('''<div class="matrix">
+  <span class="mx-y">''' + t(("Environnement réglementaire", "Regulatory environment")) + '''</span>
+  <span class="mx-x">''' + t(("Intégration de l'IA dans les processus", "AI integration in processes")) + '''</span>
+  <div class="mx-g">''' + "".join(
+                f'<div class="sc sc-{sid}"><img src="assets/scenarios/{sid}.svg" alt="" loading="lazy"><b><i>{code}</i> {name}</b><p>{t(txt)}</p></div>'
+                for sid, code, name, txt in [SCENARIOS[1], SCENARIOS[0], SCENARIOS[3], SCENARIOS[2]]) + "</div></div>")
+    return "".join(out)
+
+
+# ---------------------------------------------------------------------------
+def ribbon():
+    span = RIBBON_END - RIBBON_START
+    years = "".join(f"<span>{y}</span>" for y in range(RIBBON_START, RIBBON_END))
+    lanes = []
+    for label, bars in RIBBON:
+        bs = []
+        for target, name, a, b, color in bars:
+            left = (a - RIBBON_START) / span * 100
+            width = (b - a) / span * 100
+            now = " now" if b >= RIBBON_END else ""
+            bs.append(f'<a class="bar{now}" href="#{target}" style="--l:{left:.2f}%;--w:{width:.2f}%;--c:var(--{color})" title="{name}"><span>{name}</span></a>')
+        lanes.append(f'<div class="lane"><span class="lane-n">{t(label)}</span><div class="lane-t">{"".join(bs)}</div></div>')
+    today = (2026.96 - RIBBON_START) / span * 100
+    return f'''<div class="ribbon">
+  <div class="rb-scroll"><div class="rb-in" style="--today:{today:.2f}%">
+    <div class="rb-years"><span class="lane-n"></span><div>{years}</div></div>
+    {"".join(lanes)}
+  </div></div>
+</div>'''
+
+
+def cover(p):
+    c = p.get("cover", "")
+    if c.startswith("imgs:"):
+        names = c[5:].split(",")
+        return '<div class="cv-stack">' + "".join(img(n, cls=f"cs{i}") for i, n in enumerate(names)) + "</div>"
+    if c.startswith("img:"):
+        return f'<div class="cv-one">{img(c[4:])}</div>'
+    if c.startswith("video:"):
+        n = c[6:]
+        return f'<div class="cv-vid"><video muted loop playsinline preload="none" poster="assets/video/{n}.jpg" data-src="assets/video/{n}.mp4"></video></div>'
+    if c == "scen":
+        return '<div class="cv-scen">' + "".join(f'<img src="assets/scenarios/{s}.svg" alt="" loading="lazy">' for s, *_ in SCENARIOS) + "</div>"
+    return ""
+
+
+def certs_html(certs):
+    out = []
+    for fid, label in certs:
+        out.append(f'''<button class="cert" type="button" data-full="assets/certificats/{fid}.webp" data-pdf="assets/certificats/Imen_Ketata_{fid}.pdf">
+  <img src="assets/certificats/{fid}.webp" alt="" loading="lazy"><span>{t(label)}</span></button>''')
+    return '<div class="certs">' + "".join(out) + "</div>"
+
+
+def entry(e):
+    k = e["kind"]
+    when = t(e["when"])
+    tag = f'<span class="tag t-{k}">{t(KIND[k])}</span>'
+    if k == "project":
+        big = " big" if e.get("big") else ""
+        return f'''<article class="pj{big} rv" id="{e["id"]}" style="--c:var(--{e["color"]});--cs:var(--{e["color"]}-soft)">
+  <button class="pj-hit" type="button" data-panel="{e["id"]}"><span class="sr">{plain(e["title"])}</span></button>
+  <div class="pj-media">{cover(e)}</div>
+  <div class="pj-body">
+    <p class="meta">{tag}<span>{when}</span></p>
+    <h3>{t(e["title"])}</h3>
+    <p class="org">{t(e["org"])}</p>
+    <p class="txt">{t(e["text"])}</p>
+    <span class="pj-cta">{t(("Voir le projet", "See the project"))} {ARROW}</span>
+  </div>
+</article>'''
+    extra = ""
+    if e.get("imgs"):
+        extra += '<div class="mini">' + "".join(zoom(n) for n in e["imgs"]) + "</div>"
+    if e.get("certs"):
+        extra += certs_html(e["certs"])
+    if e.get("link"):
+        href, label = e["link"]
+        extra += f'<a class="ext" href="{href}" target="_blank" rel="noopener">{t(label)} ↗</a>'
+    return f'''<article class="it t-{k} rv" id="{e["id"]}">
+  <p class="meta">{tag}<span>{when}</span></p>
+  <h3>{t(e["title"])}</h3>
+  <p class="org">{t(e["org"])}</p>
+  <p class="txt">{t(e["text"])}</p>
+  {extra}
+</article>'''
+
+
+def timeline():
+    out = []
+    for year, theme, items in YEARS:
+        out.append(f'''<section class="yr" id="y{year}">
+  <header class="yr-h"><span class="yr-n">{year}</span><span class="yr-t">{t(theme)}</span></header>
+  <div class="yr-items">{"".join(entry(e) for e in items)}</div>
+</section>''')
+    return "".join(out)
+
+
+def panel(pid, p):
+    logo = ""
+    if (p.get("logo") or "").startswith("svg:"):
+        logo = f'<span class="pn-logo">{svg_logo(p["logo"][4:])}</span>'
+    elif (p.get("logo") or "").startswith("img:"):
+        logo = f'<span class="pn-logo">{img(p["logo"][4:])}</span>'
+    site = f'<a class="pn-site" href="{p["site"][0]}" target="_blank" rel="noopener">{p["site"][1]} ↗</a>' if p.get("site") else ""
+    links = "".join(f'<a class="pn-site alt" href="{h}" target="_blank" rel="noopener">{t(l)} ↗</a>' for h, l in p.get("links", []))
+    hero = ""
+    if p.get("hero"):
+        hero = f'<div class="pn-hero"><video muted loop playsinline preload="none" poster="assets/video/{p["hero"]}.jpg" data-src="assets/video/{p["hero"]}.mp4"></video></div>'
+    facts = "".join(f'<div><b>{n}</b><span>{t(d)}</span></div>' for n, d in p["facts"])
+    blocks = "".join(f'''<section class="pn-b">
+  <h3><span class="n">{i + 1:02d}</span>{t(h)}</h3>
+  <p>{t(txt)}</p>
+  {media(m)}
+</section>''' for i, (h, txt, m) in enumerate(p["blocks"]))
+    tools = "".join(f"<li>{x}</li>" for x in p["tools"])
+    ids = list(PANELS)
+    nxt = ids[(ids.index(pid) + 1) % len(ids)]
+    return f'''<dialog class="panel" id="p-{pid}" style="--c:var(--{p["color"]});--cs:var(--{p["color"]}-soft)" aria-labelledby="pt-{pid}">
+  <div class="pn">
+    <div class="pn-bar"><span class="pn-crumb"><i></i>{t(p["title"])}</span><button class="pn-x" type="button" data-close><span>{t(("Fermer", "Close"))}</span><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <header class="pn-head">
+      {logo}
+      <p class="pn-when">{t(p["when"])}</p>
+      <h2 id="pt-{pid}">{t(p["title"])}</h2>
+      <p class="pn-role">{t(p["role"])}</p>
+      <p class="pn-intro">{t(p["intro"])}</p>
+      <div class="pn-row">{site}{links}</div>
+    </header>
+    {hero}
+    <div class="pn-facts">{facts}</div>
+    {blocks}
+    <footer class="pn-foot">
+      <div class="pn-tools"><small>{t(("Outils utilisés", "Tools used"))}</small><ul class="chips">{tools}</ul></div>
+      <button class="pn-next" type="button" data-panel="{nxt}" style="--n:var(--{PANELS[nxt]["color"]})"><small>{t(("Projet suivant", "Next project"))}</small><b>{t(PANELS[nxt]["title"])}</b>{ARROW}</button>
+    </footer>
+  </div>
+</dialog>'''
+
+
+def page(lang):
+    title = ("Imen Ketata · Marketing, contenu & développement commercial" if lang == "fr"
+             else "Imen Ketata · Marketing, content & business development")
+    desc = ("Imen Ketata, marketing, contenu et développement commercial à Lausanne. Co-fondatrice de Petit Savoir, Beauty-Pass, sites et identités de marque : mon parcours, mes projets et mes certificats."
+            if lang == "fr" else
+            "Imen Ketata, marketing, content and business development in Lausanne. Co-founder of Petit Savoir, Beauty-Pass, websites and brand identities: my journey, projects and certificates.")
+    url = SITE + ("" if lang == "fr" else "en/")
+    base = '<base href="../">' if lang == "en" else ""
+    cv = "assets/cv/Imen_Ketata_CV_FR.pdf" if lang == "fr" else "assets/cv/Imen_Ketata_CV_EN.pdf"
+    fr_href, en_href = ("./", "en/")
+
+    proj_nav = "".join(
+        f'<li><button type="button" data-panel="{pid}" style="--c:var(--{p["color"]})"><i></i><span>{t(p["title"])}</span>{ARROW}</button></li>'
+        for pid, p in PANELS.items())
+    figures = "".join(f'<div class="fig rv" style="--c:var(--{c})"><b>{n}</b><span>{t(d)}</span></div>' for n, d, c in FIGURES)
+    skills = "".join(f'<div class="sk rv" style="--c:var(--{c})"><h3>{t(h)}</h3><p>{t(d)}</p></div>' for h, c, d in SKILLS)
+    tools = "".join(f'<div class="tl"><small>{t(h)}</small><ul class="chips">{"".join(f"<li>{x}</li>" for x in xs)}</ul></div>' for h, xs in TOOLS)
+    langs = "".join(f'<div class="lg"><span>{t(n)}</span><em>{t(lv)}</em><i style="--v:{v}"></i></div>' for n, lv, v in LANGS)
     letters = "".join(f'<span style="--l:{i}">{ch if ch != " " else "&nbsp;"}</span>' for i, ch in enumerate("Imen Ketata"))
-    intro = f'''<div class="intro-screen" aria-hidden="true">
-  <div class="is-ink"><p class="is-name">{letters}</p><p class="is-sub">Marketing · Brand · Business development</p><span class="is-line"></span></div>
-  <div class="is-bars"><i style="--c:var(--ps)"></i><i style="--c:var(--bp)"></i><i style="--c:var(--ki)"></i><i style="--c:var(--lr)"></i><i style="--c:var(--al)"></i></div>
-</div>
-'''
-    return intro + f'''<a class="skip" href="#main">{bi("Aller au contenu", "Skip to content")}</a>
-<header class="top">
-  <div class="wrap top-in">
-    <a class="brand" href="index.html"><span class="mark" aria-hidden="true">IK</span><span>Imen Ketata</span></a>
-    <nav class="nav" aria-label="Navigation">
-      {"".join(items)}
-      <a class="nav-cv" href="{cv}">{bi("Télécharger le CV", "Download CV")} <span aria-hidden="true">↓</span></a>
+
+    return f'''<!doctype html>
+<html lang="{lang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+{base}
+<title>{title}</title>
+<meta name="description" content="{desc}">
+<link rel="canonical" href="{url}">
+<link rel="alternate" hreflang="fr" href="{SITE}">
+<link rel="alternate" hreflang="en" href="{SITE}en/">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{desc}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="{SITE}assets/share/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f7f5f1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%23ff5a36'/%3E%3Ctext x='32' y='43' font-family='Georgia' font-style='italic' font-size='30' text-anchor='middle' fill='%23ffffff'%3EIK%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v={ver("style.css")}">
+<script>(function(d){{d.classList.add("js");try{{if(!sessionStorage.getItem("ik-intro")&&!matchMedia("(prefers-reduced-motion:reduce)").matches&&!location.hash){{d.classList.add("intro");sessionStorage.setItem("ik-intro","1")}}}}catch(e){{}}}})(document.documentElement)</script>
+</head>
+<body>
+<div class="intro-screen" aria-hidden="true"><p class="is-name">{letters}</p><div class="is-bars"><i style="--c:var(--ps)"></i><i style="--c:var(--bp)"></i><i style="--c:var(--lr)"></i><i style="--c:var(--al)"></i><i style="--c:var(--ki)"></i></div></div>
+<a class="skip" href="#parcours">{t(("Aller au contenu", "Skip to content"))}</a>
+
+<div class="shell">
+<aside class="side">
+  <div class="side-in">
+    <div class="side-top">
+      <a class="me" href="#top"><img src="assets/img/imen.webp" alt="" width="46" height="46"><span><b>Imen Ketata</b><small>{t(HERO["place"])}</small></span></a>
+      <div class="lng-sw"><a href="{fr_href}" hreflang="fr" class="{"on" if lang == "fr" else ""}">FR</a><a href="{en_href}" hreflang="en" class="{"on" if lang == "en" else ""}">EN</a></div>
+    </div>
+    <p class="hello">{t(HERO["hello"])}</p>
+    <h1>{t(HERO["title"])}</h1>
+    <p class="lede">{t(HERO["lede"])}</p>
+    <nav class="nav" aria-label="Sections">
+      <a href="#parcours" data-sec="parcours"><span class="n">01</span>{t(("Parcours & projets", "Journey & projects"))}</a>
+      <a href="#savoir-faire" data-sec="savoir-faire"><span class="n">02</span>{t(("Ce que j'apporte", "What I bring"))}</a>
+      <a href="#contact" data-sec="contact"><span class="n">03</span>Contact</a>
     </nav>
-    <div class="top-act">
-      <a class="lang" href="{other}" hreflang="{olang}" aria-label="{olabel}"><span class="l-fr">FR</span><span class="l-en">EN</span></a>
-      <a class="btn sm dark" href="{cv}">CV <span aria-hidden="true">↓</span></a>
-      <button class="menu-btn" aria-label="Menu" aria-expanded="false"><i></i><i></i></button>
+    <div class="side-proj">
+      <small>{t(("Projets", "Projects"))}</small>
+      <ul>{proj_nav}</ul>
+    </div>
+    <div class="side-cta">
+      <a class="btn dark" href="mailto:{EMAIL}">{t(("Me contacter", "Get in touch"))}</a>
+      <a class="btn" href="{cv}" target="_blank" rel="noopener">CV <span aria-hidden="true">↓</span></a>
+      <a class="btn icon" href="{LINKEDIN}" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24"><path d="M6.5 8.5h-3V20h3zM5 3.5a1.75 1.75 0 1 0 0 3.5 1.75 1.75 0 0 0 0-3.5zM20.5 13.4c0-3-1.6-5.1-4.4-5.1-1.5 0-2.5.8-2.9 1.6V8.5h-3V20h3v-6c0-1.5.4-2.9 2.2-2.9s1.9 1.6 1.9 3V20h3z"/></svg></a>
     </div>
   </div>
-</header>
-<main id="main">
-<div class="progress" aria-hidden="true"><i></i></div>
-'''
+</aside>
 
+<main class="main" id="top">
+  <section class="intro">
+    <div class="figs">{figures}</div>
+    <div class="glance rv">
+      <div class="glance-h"><h2>{t(("Mon parcours, de 2017 à aujourd'hui", "My journey, from 2017 to today"))}</h2><p>{t(("Chaque barre mène à son étape.", "Each bar takes you to its step."))}</p></div>
+      {ribbon()}
+    </div>
+  </section>
 
-FOOTER = '''</main>
-<footer class="contact" id="contact">
-  <div class="wrap">
-    <div class="contact-card rv">
-      <div>
-        <p class="kicker light">Contact</p>
-        <h2>''' + bi("Travaillons <em>ensemble.</em>", "Let's work <em>together.</em>") + '''</h2>
-        <p>''' + bi("Basée à Lausanne, je cherche un stage ou un graduate programme en marketing, communication, business development ou digital, partout en Suisse.",
-                     "Based in Lausanne, looking for an internship or graduate programme in marketing, communication, business development or digital, anywhere in Switzerland.") + '''</p>
-        <p class="permit">''' + bi("Permis B · Diplômée suisse (art. 21 al. 3 LEI) : pas de test de priorité Suisse/UE requis.",
-                                   "B permit · Swiss graduate (Art. 21 al. 3 LEI): no Swiss/EU labour-market priority test required.") + '''</p>
-      </div>
-      <div class="contact-links">
-        <a class="cl-main" href="mailto:imen.ketata0112@gmail.com"><small>E-mail</small>imen.ketata0112@gmail.com <span aria-hidden="true">→</span></a>
-        <a href="https://www.linkedin.com/in/imen-ketata-0112/"><small>LinkedIn</small>/in/imen-ketata-0112 <span aria-hidden="true">↗</span></a>
-        <a href="assets/cv/Imen_Ketata_CV_FR.pdf"><small>CV</small>''' + bi("Version française", "French version") + ''' <span aria-hidden="true">↓</span></a>
-        <a href="assets/cv/Imen_Ketata_CV_EN.pdf"><small>CV</small>''' + bi("Version anglaise", "English version") + ''' <span aria-hidden="true">↓</span></a>
-      </div>
+  <section class="journey" id="parcours">
+    <h2 class="sr">{t(("Parcours et projets", "Journey and projects"))}</h2>
+    {timeline()}
+  </section>
+
+  <section class="skills" id="savoir-faire">
+    <h2 class="sec-t rv">{t(("Ce que j'apporte", "What I bring"))}</h2>
+    <div class="sks">{skills}</div>
+    <div class="tools rv">{tools}</div>
+    <div class="langs rv"><small>{t(("Langues", "Languages"))}</small><div>{langs}</div></div>
+  </section>
+
+  <section class="contact" id="contact">
+    <h2 class="rv">{t(("Un projet, un poste,<br><em>une marque à faire grandir ?</em>", "A project, a role,<br><em>a brand to grow?</em>"))}</h2>
+    <p class="rv">{t(("Écrivez-moi, je réponds vite, en français comme en anglais.", "Write to me: I reply quickly, in French or English."))}</p>
+    <div class="ct rv">
+      <a class="ct-main" href="mailto:{EMAIL}"><small>E-mail</small><span>{EMAIL}</span>{ARROW}</a>
+      <a href="{LINKEDIN}" target="_blank" rel="noopener"><small>LinkedIn</small><span>/in/imen-ketata-0112</span>{ARROW}</a>
+      <a href="{cv}" target="_blank" rel="noopener"><small>CV</small><span>{t(("Télécharger le PDF", "Download the PDF"))}</span>{ARROW}</a>
     </div>
-    <p class="wordmark" aria-hidden="true"><span>Imen</span> <em>Ketata</em></p>
-    <div class="foot-line">
-      <span>© <span id="yr">2026</span> Imen Ketata</span>
-      <span class="clock">Lausanne · <b id="clock">--:--</b> ''' + bi("heure locale", "local time") + '''</span>
-    </div>
-  </div>
-</footer>
-<div class="lb" role="dialog" aria-label="Image"><img alt=""></div>
-<script src="main.js"></script>
+    <p class="foot"><span>© <span id="yr">2026</span> Imen Ketata</span><span>Lausanne · <b id="clock"></b></span></p>
+  </section>
+</main>
+</div>
+
+<nav class="dock" aria-label="Navigation">
+  <a href="#parcours" data-sec="parcours"><svg viewBox="0 0 24 24"><path d="M5 5v14M5 7h9M5 12h13M5 17h7"/></svg><span>{t(("Parcours", "Journey"))}</span></a>
+  <button type="button" class="dock-proj" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span>{t(("Projets", "Projects"))}</span></button>
+  <a href="#savoir-faire" data-sec="savoir-faire"><svg viewBox="0 0 24 24"><path d="M12 3.5l2.5 5.3 5.8.7-4.3 4 1.1 5.7L12 16.4l-5.1 2.8 1.1-5.7-4.3-4 5.8-.7z"/></svg><span>{t(("Atouts", "Skills"))}</span></a>
+  <a href="#contact" data-sec="contact"><svg viewBox="0 0 24 24"><path d="M3.5 6.5h17v11h-17zM3.5 7l8.5 6 8.5-6"/></svg><span>Contact</span></a>
+</nav>
+<dialog class="sheet" id="sheet" aria-label="Projets"><div class="sheet-in"><div class="sheet-h"><b>{t(("Mes projets", "My projects"))}</b><button type="button" data-close aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><ul>{proj_nav}</ul></div></dialog>
+
+{"".join(panel(pid, p) for pid, p in PANELS.items())}
+
+<dialog class="lb" id="lb"><button class="lb-x" type="button" aria-label="Fermer / Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><button class="lb-p" type="button" aria-label="Précédent / Previous"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><figure><img alt=""><figcaption><a class="lb-pdf" target="_blank" rel="noopener" hidden>PDF ↗</a></figcaption></figure><button class="lb-n" type="button" aria-label="Suivant / Next"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></dialog>
+
+<script src="main.js?v={ver("main.js")}" defer></script>
 </body>
 </html>
 '''
 
 
-def blank_links(html):
-    def fix(m):
-        tag = m.group(0)
-        hm = re.search(r'href="([^"]*)"', tag)
-        href = hm.group(1) if hm else ""
-        external = href.startswith("http") or href.endswith(".pdf")
-        tag = re.sub(r'\s+target="_blank"(\s+rel="noopener")?', "", tag)
-        if not external:
-            return tag
-        return tag[:-1] + ' target="_blank" rel="noopener">'
-    return re.sub(r'<a\s[^>]*>', fix, html)
+# Old URLs -> anchors in the new page (applications were sent with these links)
+REDIRECTS = {
+    "petit-savoir": "#petit-savoir", "beauty-pass": "#beauty-pass", "le-raccordement": "#le-raccordement",
+    "alpen-health": "#alpen-health", "kiarsy": "#kiarsy", "recherche": "#recherche",
+    "archives": "#the-bakers", "parcours": "#parcours", "outils": "#savoir-faire",
+    "engagement": "#enactus", "contact": "#contact",
+}
 
 
-def localise(html, lang, file):
-    if lang == "en":
-        html = html.replace('<html lang="fr"', '<html lang="en"')
-        html = html.replace('href="style.css"', 'href="../style.css"').replace('src="main.js"', 'src="../main.js"')
-        html = html.replace('"assets/', '"../assets/').replace("url(assets/", "url(../assets/")
-    page_url = f"{SITE}{'en/' if lang == 'en' else ''}{file}"
-    html = re.sub(r'<meta property="og:url" content="[^"]*">', f'<meta property="og:url" content="{page_url}">', html)
-    alt = (f'<link rel="canonical" href="{page_url}">\n'
-           f'<link rel="alternate" hreflang="fr" href="{SITE}{file}">\n'
-           f'<link rel="alternate" hreflang="en" href="{SITE}en/{file}">\n')
-    return html.replace("</head>", alt + "</head>", 1)
-
-
-def clean_urls(html):
-    """Extensionless internal links: x.html -> x, index.html -> ./ (GitHub Pages serves x.html at /x)."""
-    def fix(m):
-        pre, name, frag = m.group(1), m.group(2), m.group(3) or ""
-        if name == "index":
-            return 'href="%s%s"' % (pre or "./", frag)
-        return 'href="%s%s%s"' % (pre, name, frag)
-    html = re.sub(r'href="((?:\.\./|en/)?)([a-z0-9-]+)\.html(#[^"]*)?"', fix, html)
-    html = re.sub(r'(https://imenketata\.ch/(?:en/)?)index\.html', r'\1', html)
-    return re.sub(r'(https://imenketata\.ch/(?:en/)?[a-z0-9-]+)\.html', r'\1', html)
-
-
-def page(head, body, title, lang, file, cls=""):
-    h = re.sub(r"<title>.*?</title>", f"<title>{title}</title>", head, flags=re.S)
-    if cls:
-        h = h.replace("<body>", f'<body class="{cls}">', 1)
-    out = blank_links(h + header(lang, file) + body + "\n" + FOOTER)
-    out = localise(out, lang, file)
-    for asset in ("style.css", "main.js"):
-        v = hashlib.md5((ROOT / asset).read_bytes()).hexdigest()[:8]
-        out = re.sub(r'((?:\.\./)?%s)"' % re.escape(asset), r'\1?v=%s"' % v, out)
-    return clean_urls(out)
-
-
-def emit(head, body, title_fr, title_en, file, cls=""):
-    (ROOT / "en").mkdir(exist_ok=True)
-    (ROOT / file).write_text(page(head, body, title_fr, "fr", file, cls))
-    (ROOT / "en" / file).write_text(page(head, body, title_en, "en", file, cls))
-
-
-def visual(v):
-    kind = v[0]
-    if kind == "reels":
-        return '<div class="pv pv-reels">' + "".join(
-            f'<span class="dev phone"><img src="{src}" alt="" loading="lazy"></span>' for src in v[1:]) + "</div>"
-    main_kind, main_src, side_kind, side_src = v
-    def one(k, src, extra):
-        if k == "browser":
-            return f'<span class="dev browser {extra}"><span class="bar"><i></i><i></i><i></i></span><img src="{src}" alt="" loading="lazy"></span>'
-        if k == "phone":
-            return f'<span class="dev phone {extra}"><img src="{src}" alt="" loading="lazy"></span>'
-        if k == "post":
-            return f'<span class="dev post {extra}"><img src="{src}" alt="" loading="lazy"></span>'
-        return f'<span class="dev square {extra}"><img src="{src}" alt="" loading="lazy"></span>'
-    return f'<div class="pv pv-{main_kind}">{one(main_kind, main_src, "main")}{one(side_kind, side_src, "side")}</div>'
-
-
-def peek(p):
-    if "visual" in p:
-        return visual(p["visual"])
-    return f'<div class="pv pv-img"><span class="dev post main"><img src="{p["img"]}" alt="" loading="lazy"></span></div>'
-
-
-def thumb(p):
-    if "visual" in p:
-        v = p["visual"]
-        src = v[3] if v[0] == "browser" else v[1]
-    else:
-        src = p["img"]
-    return f'<span class="row-thumb"><img src="{src}" alt="" loading="lazy"></span>'
-
-
-def project_index():
-    out = []
-    for i, p in enumerate(ALL, 1):
-        t = p["title"]
-        title = bi(*t) if isinstance(t, tuple) else t
-        out.append(f'''      <li class="rv"><a class="row" href="{p["slug"]}.html" style="--c:var(--{p["color"]});--cs:var(--{p["color"]}-soft)">
-        <span class="row-n">{i:02d}</span>
-        {thumb(p)}
-        <span class="row-t">{title}</span>
-        <span class="row-r">{bi(*p["role"])}<small>{bi(*p["sector"])}</small></span>
-        <span class="row-y">{bi(*p["period"])}</span>
-        <span class="row-go" aria-hidden="true">→</span>
-        <span class="peek" aria-hidden="true">{peek(p)}</span>
-      </a></li>''')
-    return "\n".join(out)
-
-
-def extract_div(html, marker):
-    """Return (div_html, html_without_it) for the first balanced <div> starting at marker."""
-    i = html.find(marker)
-    if i < 0:
-        return "", html
-    depth, j = 0, i
-    for m in re.finditer(r"<(/?)div\b", html[i:]):
-        depth += -1 if m.group(1) else 1
-        if depth == 0:
-            j = i + m.end()
-            j = html.index(">", j) + 1
-            break
-    return html[i:j], html[:i] + html[j:]
-
-
-def case_page(i, p, body):
-    t = p["title"]
-    title = bi(*t) if isinstance(t, tuple) else t
-    _, body = extract_div(body, '<div class="p-head rv">')
-    pbody, body = extract_div(body, '<div class="p-body">')
-    n = 0
-    toc = []
-    def sub(m):
-        nonlocal n
-        n += 1
-        toc.append(f'<a href="#s{n}">{m.group(2)}</a>')
-        return f'<h3 class="sub rv" id="s{n}"{m.group(1)}>{m.group(2)}</h3>'
-    body = re.sub(r'<h3 class="sub rv"([^>]*)>(.*?)</h3>', sub, body)
-    body = body.replace('<div class="wrap">', '<div class="case-main">', 1)
-    rows = [(("Rôle", "Role"), bi(*p["role"])), (("Période", "Period"), bi(*p["period"])), (("Secteur", "Sector"), bi(*p["sector"]))]
-    if p["site"]:
-        rows.append((("Site", "Website"), f'<a href="https://www.{p["site"]}">{p["site"]} ↗</a>'))
-    meta = "".join(f"<div><dt>{bi(*k)}</dt><dd>{v}</dd></div>" for k, v in rows)
-    detail = ""
-    if pbody:
-        ul = re.search(r"<ul>.*?</ul>", pbody, re.S)
-        tags = re.search(r'<div class="tags">.*?</div>', pbody, re.S)
-        links = re.search(r'<div class="links">.*?</div>', pbody, re.S)
-        thesis = re.search(r'<p class="thesis-by">.*?</p>', pbody, re.S)
-        did = bi("Ce que j&#39;ai fait", "What I did")
-        detail = (f'<p class="aside-k">{did}</p>' + (ul.group(0) if ul else "")
-                  + (tags.group(0) if tags else "") + (thesis.group(0) if thesis else "") + (links.group(0) if links else ""))
-    tocs = f'<nav class="toc" aria-label="Sommaire"><p class="aside-k">{bi("Sur cette page", "On this page")}</p>{"".join(toc)}</nav>' if toc else ""
-    return f'''<div class="wrap case-wrap" style="--c:var(--{p["color"]});--cs:var(--{p["color"]}-soft)">
-<aside class="case-aside"><div class="aside-in">
-  <a class="back" href="index.html#projets">← {bi("Tous les projets", "All projects")}</a>
-  <p class="kicker">{bi("Projet", "Project")} {i:02d} / {len(ALL):02d}</p>
-  <h1>{title}</h1>
-  <p class="case-lede">{bi(*p["summary"])}</p>
-  <dl class="meta">{meta}</dl>
-  {detail}
-  {tocs}
-</div></aside>
-{body}
-</div>
-'''
-
-
-def strip_head(body):
-    _, body = extract_div(body, '<div class="p-head rv">')
-    return body
-
-
-REDIRECTS = {"outils.html": "parcours.html#tools", "engagement.html": "parcours.html#engagement", "contact.html": "index.html#contact"}
-
-
-def redirect(target):
-    return f'''<!doctype html><html><head><meta charset="utf-8"><meta name="robots" content="noindex">
-<meta http-equiv="refresh" content="0; url={target}"><link rel="canonical" href="{target}"><title>Imen Ketata</title></head>
-<body><a href="{target}">{target}</a></body></html>
+def stub(target, en=False):
+    dest = ("./" if en else "./") + target
+    return f'''<!doctype html><html><head><meta charset="utf-8"><title>Imen Ketata</title>
+<meta name="robots" content="noindex"><link rel="canonical" href="{SITE}{"en/" if en else ""}">
+<meta http-equiv="refresh" content="0; url={dest}">
+<script>location.replace("{dest}")</script></head>
+<body><a href="{dest}">Imen Ketata · portfolio</a></body></html>
 '''
 
 
 def main():
-    head = (SRC / "head.html").read_text()
-    pages = SRC / "pages"
-
-    home = (pages / "home.html").read_text()
-    home = home.replace("{{PROJECT_INDEX}}", project_index())
-    emit(head, home, "Imen Ketata · Marketing, business development & digital", "Imen Ketata · Marketing, business development & digital", "index.html", "pg-home")
-
-    for i, p in enumerate(ALL, 1):
-        body = (pages / f'{p["slug"]}.html').read_text()
-        n = ALL[i % len(ALL)]
-        nt = bi(*n["title"]) if isinstance(n["title"], tuple) else n["title"]
-        nxt = f'''<nav class="next-p" style="--c:var(--{n["color"]})">
-  <div class="wrap">
-    <a href="index.html#projets" class="back">← {bi("Tous les projets", "All projects")}</a>
-    <a href="{n["slug"]}.html" class="next"><small>{bi("Projet suivant", "Next project")}</small><span>{nt} →</span></a>
-  </div>
-</nav>'''
-        t = p["title"]
-        tfr, ten = (t if isinstance(t, tuple) else (t, t))
-        emit(head, case_page(i, p, body) + "\n" + nxt, f"{tfr} · Imen Ketata", f"{ten} · Imen Ketata", f'{p["slug"]}.html', "pg-case")
-
-    body = (pages / "parcours.html").read_text()
-    emit(head, body, "Parcours · Imen Ketata", "Experience · Imen Ketata", "parcours.html", "pg-cv")
-
-    for f, target in REDIRECTS.items():
-        (ROOT / f).write_text(redirect(target.replace(".html", "")))
-        (ROOT / "en" / f).write_text(redirect(target.replace(".html", "")))
-    print("built", 2 + len(ALL), "pages +", len(REDIRECTS), "redirects")
+    (ROOT / "index.html").write_text(page("fr"))
+    (ROOT / "en").mkdir(exist_ok=True)
+    (ROOT / "en/index.html").write_text(page("en"))
+    for old, target in REDIRECTS.items():
+        (ROOT / f"{old}.html").write_text(stub(target))
+        (ROOT / f"en/{old}.html").write_text(stub(target, en=True))
+    print("built index + en/index +", len(REDIRECTS) * 2, "redirects")
 
 
 if __name__ == "__main__":

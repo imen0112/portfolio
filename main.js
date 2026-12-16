@@ -1,178 +1,221 @@
+/* Imen Ketata · portfolio */
 (() => {
   const root = document.documentElement;
+  const $ = (s, c = document) => c.querySelector(s);
+  const $$ = (s, c = document) => [...c.querySelectorAll(s)];
+  const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const fr = root.lang === 'fr';
 
-  root.classList.add('js');
-  // header + mobile menu
-  const top = document.querySelector('.top');
-  const onScroll = () => top.classList.toggle('scrolled', scrollY > 10);
-  addEventListener('scroll', onScroll, { passive: true }); onScroll();
-  const nav = document.querySelector('.nav');
-  const mb = document.querySelector('.menu-btn');
-  mb.addEventListener('click', () => { const o = nav.classList.toggle('open'); mb.setAttribute('aria-expanded', o); document.body.classList.toggle('menu-open', o); });
-  nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => { nav.classList.remove('open'); mb.setAttribute('aria-expanded', false); document.body.classList.remove('menu-open'); }));
-
-  // project index: floating preview follows the cursor
-  if (matchMedia('(hover:hover) and (min-width:861px)').matches) {
-    document.querySelectorAll('.row').forEach(row => {
-      const pk = row.querySelector('.peek'); if (!pk) return;
-      const move = (e) => {
-        const w = pk.offsetWidth, h = pk.offsetHeight;
-        let x = e.clientX + 28, y = e.clientY - h / 2;
-        if (x + w > innerWidth - 16) x = e.clientX - w - 28;
-        y = Math.max(80, Math.min(y, innerHeight - h - 16));
-        row.style.setProperty('--px', x + 'px'); row.style.setProperty('--py', y + 'px');
-      };
-      row.addEventListener('mouseenter', e => { move(e); row.classList.add('peeking'); });
-      row.addEventListener('mousemove', move);
-      row.addEventListener('mouseleave', () => row.classList.remove('peeking'));
-    });
-  }
-
-  // case pages: highlight the section being read in the table of contents
-  const toc = [...document.querySelectorAll('.toc a')];
-  if (toc.length) {
-    const map = new Map(toc.map(a => [a.getAttribute('href').slice(1), a]));
-    const tio = new IntersectionObserver(es => es.forEach(e => {
-      if (e.isIntersecting) { toc.forEach(a => a.classList.remove('on')); map.get(e.target.id)?.classList.add('on'); }
-    }), { rootMargin: '-20% 0px -70% 0px' });
-    map.forEach((a, id) => { const el = document.getElementById(id); if (el) tio.observe(el); });
-  }
-
-  // hero collage: gentle 3D tilt that follows the pointer
-  const col = document.querySelector('.collage');
-  if (col && matchMedia('(hover:hover) and (min-width:1081px)').matches && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
-    const inner = document.createElement('div'); inner.className = 'collage-in';
-    while (col.firstChild) inner.appendChild(col.firstChild); col.appendChild(inner);
-    const hero = document.querySelector('.hero');
-    hero.addEventListener('mousemove', e => {
-      const r = col.getBoundingClientRect();
-      const x = (e.clientX - (r.left + r.width / 2)) / r.width, y = (e.clientY - (r.top + r.height / 2)) / r.height;
-      inner.style.setProperty('--tx', (x * 7).toFixed(2) + 'deg'); inner.style.setProperty('--ty', (-y * 6).toFixed(2) + 'deg');
-    });
-    hero.addEventListener('mouseleave', () => { inner.style.setProperty('--tx', '0deg'); inner.style.setProperty('--ty', '0deg'); });
-  }
-
-  // key figures count up once when they come into view
-  const counters = [...document.querySelectorAll('[data-count]')];
-  if (counters.length && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
-    const cio = new IntersectionObserver(es => es.forEach(e => {
-      if (!e.isIntersecting) return; cio.unobserve(e.target);
-      const el = e.target, end = +el.dataset.count, t0 = performance.now(), dur = 1100 + Math.min(end, 600);
-      const tick = (t) => { const k = Math.min(1, (t - t0) / dur); el.textContent = Math.round(end * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(tick); };
-      el.textContent = '0'; requestAnimationFrame(tick);
-    }), { threshold: .6 });
-    counters.forEach(c => cio.observe(c));
-  }
-
-  // Lausanne local time
-  const clock = document.getElementById('clock');
-  if (clock) {
-    const fmt = new Intl.DateTimeFormat('fr-CH', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Zurich' });
-    const upd = () => { clock.textContent = fmt.format(new Date()); }; upd(); setInterval(upd, 30000);
-  }
-
-  // case pages: reading progress in the project colour
-  const prog = document.querySelector('.pg-case .progress i');
-  if (prog) {
-    const cw = document.querySelector('.case-wrap');
-    if (cw) prog.style.setProperty('--pc', getComputedStyle(cw).getPropertyValue('--c'));
-    const up = () => { const h = document.documentElement.scrollHeight - innerHeight; prog.style.setProperty('--p', h > 0 ? (scrollY / h).toFixed(4) : 0); };
-    addEventListener('scroll', up, { passive: true }); up();
-  }
-
-  // opening animation: click or key skips it
+  /* opening animation: a click or a key skips it */
   if (root.classList.contains('intro')) {
     const skip = () => root.classList.add('intro-skip');
-    addEventListener('pointerdown', skip, { once: true }); addEventListener('keydown', skip, { once: true });
-    setTimeout(() => root.classList.remove('intro'), 3200);
+    addEventListener('pointerdown', skip, { once: true });
+    addEventListener('keydown', skip, { once: true });
+    setTimeout(() => root.classList.remove('intro'), 2300);
   }
 
-  // children of grids and strips appear one after another
-  document.querySelectorAll('.grid.rv, .strip.rv, .flow.rv, .skills, .recos.rv, .t-groups, .scenarios, .fig-row.rv').forEach(g => {
-    g.classList.add('stagger');
-    if (!g.classList.contains('rv')) g.classList.add('rv');
-    [...g.children].forEach((c, i) => c.style.setProperty('--i', i));
-  });
-  document.querySelectorAll('.skills .skill.rv').forEach(s => s.classList.remove('rv'));
-  document.querySelectorAll('.index li').forEach((li, i) => li.style.transitionDelay = (Math.min(i, 6) * 60) + 'ms');
+  /* reveal on scroll */
+  $$('.glance .bar').forEach((b, i) => b.style.setProperty('--i', i));
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+  }), { rootMargin: '0px 0px -8% 0px', threshold: .08 });
+  $$('.rv').forEach(el => io.observe(el));
 
-  // header slides away while reading down, comes back on the way up
+  /* active year + active section */
+  const years = $$('.yr');
+  const secLinks = $$('[data-sec]');
+  const sections = ['parcours', 'savoir-faire', 'contact'].map(id => document.getElementById(id));
+  let ticking = false;
+  const onScroll = () => {
+    ticking = false;
+    const mid = innerHeight * .42;
+    let cur = null;
+    years.forEach(y => { const r = y.getBoundingClientRect(); if (r.top < mid && r.bottom > mid) cur = y; });
+    years.forEach(y => y.classList.toggle('on', y === cur));
+    let sec = null;
+    sections.forEach(s => { if (s && s.getBoundingClientRect().top < mid) sec = s.id; });
+    secLinks.forEach(a => a.classList.toggle('on', a.dataset.sec === sec));
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  onScroll();
+
+  /* phone dock hides while reading down */
+  const dock = $('.dock');
   let lastY = scrollY;
   addEventListener('scroll', () => {
-    const y = scrollY, open = document.querySelector('.nav.open');
-    top.classList.toggle('away', !open && y > 400 && y > lastY + 4);
-    if (y < lastY - 4 || y < 400) top.classList.remove('away');
+    if (!dock) return;
+    const y = scrollY;
+    if (y > lastY + 8 && y > 300) dock.classList.add('hide');
+    else if (y < lastY - 8) dock.classList.remove('hide');
     lastY = y;
   }, { passive: true });
 
-  // hero collage drifts slightly with scroll (desktop)
-  const pcs = [...document.querySelectorAll('.pc')];
-  if (pcs.length && matchMedia('(min-width:1081px)').matches && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
-    const speeds = [-.06, .05, -.09, .08, -.04];
-    let ticking = false;
-    addEventListener('scroll', () => {
-      if (ticking) return; ticking = true;
-      requestAnimationFrame(() => { const y = Math.min(scrollY, 900); pcs.forEach((p, i) => p.style.setProperty('--sy', (y * speeds[i % speeds.length]).toFixed(1) + 'px')); ticking = false; });
-    }, { passive: true });
+  /* on narrow screens the ribbon opens on the recent years */
+  const rbs = $('.rb-scroll');
+  if (rbs && rbs.scrollWidth > rbs.clientWidth) rbs.scrollLeft = rbs.scrollWidth;
+
+  /* ribbon bars glide to their step and flash it */
+  $$('.bar').forEach(b => b.addEventListener('click', e => {
+    const el = document.getElementById(b.getAttribute('href').slice(1));
+    if (!el) return;
+    e.preventDefault();
+    el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+    el.animate([{ boxShadow: '0 0 0 0 rgba(255,90,54,.0)' }, { boxShadow: '0 0 0 6px rgba(255,90,54,.35)' }, { boxShadow: '0 0 0 0 rgba(255,90,54,0)' }],
+      { duration: 1400, delay: 450, easing: 'ease-out' });
+  }));
+
+  /* lazy autoplay for muted cover loops */
+  const loopIO = new IntersectionObserver(es => es.forEach(e => {
+    const v = e.target;
+    if (e.isIntersecting) {
+      if (!v.src && v.dataset.src) v.src = v.dataset.src;
+      if (!reduce) v.play().catch(() => {});
+    } else v.pause();
+  }), { threshold: .25 });
+  $$('.cv-vid video').forEach(v => loopIO.observe(v));
+
+  /* ---------------- video player ---------------- */
+  const fmt = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  const pauseAll = except => $$('.vid video').forEach(v => { if (v !== except) v.pause(); });
+  $$('.vid').forEach(fig => {
+    const v = $('video', fig), seek = $('.vc-seek', fig), tt = $('.vc-t', fig);
+    const toggle = () => { if (v.paused) { pauseAll(v); v.play(); } else v.pause(); };
+    $('.vid-big', fig).addEventListener('click', toggle);
+    $('.vc-play', fig).addEventListener('click', toggle);
+    v.addEventListener('click', toggle);
+    $('.vc-back', fig).addEventListener('click', () => { v.currentTime = Math.max(0, v.currentTime - 5); });
+    $('.vc-fwd', fig).addEventListener('click', () => { v.currentTime = Math.min(v.duration || 0, v.currentTime + 5); });
+    $('.vc-mute', fig).addEventListener('click', () => { v.muted = !v.muted; fig.classList.toggle('muted', v.muted); });
+    $('.vc-fs', fig).addEventListener('click', () => {
+      const box = $('.vid-box', fig);
+      if (document.fullscreenElement) document.exitFullscreen();
+      else if (box.requestFullscreen) box.requestFullscreen();
+      else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen();
+    });
+    let dragging = false;
+    seek.addEventListener('input', () => {
+      dragging = true;
+      if (v.duration) { v.currentTime = seek.value / 1000 * v.duration; }
+      seek.style.setProperty('--p', seek.value / 10 + '%');
+    });
+    seek.addEventListener('change', () => { dragging = false; });
+    v.addEventListener('timeupdate', () => {
+      if (!v.duration) return;
+      const p = v.currentTime / v.duration;
+      if (!dragging) seek.value = Math.round(p * 1000);
+      seek.style.setProperty('--p', p * 100 + '%');
+      tt.textContent = fmt(v.currentTime) + ' / ' + fmt(v.duration);
+    });
+    v.addEventListener('loadedmetadata', () => { tt.textContent = '0:00 / ' + fmt(v.duration); });
+    v.addEventListener('play', () => fig.classList.add('playing', 'started'));
+    v.addEventListener('pause', () => fig.classList.remove('playing'));
+    v.addEventListener('ended', () => fig.classList.remove('playing'));
+    fig.addEventListener('keydown', e => {
+      if (e.target === seek) return;
+      if (e.key === 'ArrowRight') { v.currentTime += 5; e.preventDefault(); }
+      if (e.key === 'ArrowLeft') { v.currentTime -= 5; e.preventDefault(); }
+    });
+  });
+
+  /* ---------------- project panels ---------------- */
+  let openPanel = null;
+  const sheet = $('#sheet');
+  const loadHero = p => $$('.pn-hero video', p).forEach(v => {
+    if (!v.src) v.src = v.dataset.src;
+    if (!reduce) v.play().catch(() => {});
+  });
+  const show = (id, push = true) => {
+    const p = document.getElementById('p-' + id);
+    if (!p) return false;
+    if (sheet && sheet.open) sheet.close();
+    if (openPanel && openPanel !== p) { pauseAll(); openPanel.close(); }
+    if (!p.open) p.showModal();
+    $('.pn', p).scrollTop = 0;
+    openPanel = p;
+    document.body.style.overflow = 'hidden';
+    loadHero(p);
+    if (push) history.replaceState(null, '', '#' + id);
+    $('.pn-x', p).focus({ preventScroll: true });
+    return true;
+  };
+  const hide = () => {
+    const p = openPanel;
+    if (!p) return;
+    pauseAll();
+    $$('.pn-hero video', p).forEach(v => v.pause());
+    const done = () => { p.classList.remove('closing'); p.close(); document.body.style.overflow = ''; };
+    if (reduce) done(); else { p.classList.add('closing'); setTimeout(done, 330); }
+    openPanel = null;
+    history.replaceState(null, '', location.pathname + location.search);
+  };
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-panel]');
+    if (b) { e.preventDefault(); show(b.dataset.panel); }
+  });
+  $$('.panel').forEach(p => {
+    $('[data-close]', p).addEventListener('click', hide);
+    p.addEventListener('cancel', e => { e.preventDefault(); hide(); });
+    p.addEventListener('click', e => { if (e.target === p) hide(); });
+  });
+  const fromHash = () => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    if (!id) return;
+    if (!show(id, false)) {
+      const el = document.getElementById(id);
+      if (el) setTimeout(() => el.scrollIntoView({ block: 'start' }), 60);
+    }
+  };
+  addEventListener('hashchange', fromHash);
+  fromHash();
+
+  /* phone: projects sheet */
+  const dp = $('.dock-proj');
+  if (dp && sheet) {
+    dp.addEventListener('click', () => sheet.showModal());
+    $('[data-close]', sheet).addEventListener('click', () => sheet.close());
+    sheet.addEventListener('click', e => { if (e.target === sheet) sheet.close(); });
   }
 
-  // reveal
-  const io = new IntersectionObserver((es) => es.forEach(e => {
-    if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
-  }), { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
-  document.querySelectorAll('.rv').forEach(el => io.observe(el));
-
-  // videos: autoplay muted when visible, unless the visitor paused it; native controls for play/pause/sound
-  const vids = [...document.querySelectorAll('video')];
-  const vio = new IntersectionObserver((es) => es.forEach(e => {
-    const v = e.target;
-    if (e.isIntersecting) { if (!v.dataset.userPaused && v.hasAttribute('data-auto')) v.play().catch(() => {}); }
-    else if (!v.paused) { v.dataset.autoPause = '1'; v.pause(); }
-  }), { threshold: 0.35 });
-  vids.forEach(v => {
-    if (v.hasAttribute('data-auto')) v.muted = true;
-    v.removeAttribute('controls'); v.addEventListener('click', () => v.paused ? v.play().catch(() => {}) : v.pause());
-    vio.observe(v);
-    v.addEventListener('pause', () => { if (v.dataset.autoPause) { delete v.dataset.autoPause; } else { v.dataset.userPaused = '1'; } });
-    v.addEventListener('play', () => { delete v.dataset.userPaused; });
-    v.addEventListener('volumechange', () => { if (!v.muted) vids.forEach(o => { if (o !== v) o.muted = true; }); });
-  });
-
-  // always-visible play/pause + sound buttons on every video
-  const ICON = {
-    play: '<svg viewBox="0 0 24 24" width="16" height="16"><path d="M7 5l12 7-12 7z" fill="currentColor"/></svg>',
-    pause: '<svg viewBox="0 0 24 24" width="16" height="16"><path d="M6 5h4v14H6zM14 5h4v14h-4z" fill="currentColor"/></svg>',
-    off: '<svg viewBox="0 0 24 24" width="16" height="16"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
-    on: '<svg viewBox="0 0 24 24" width="16" height="16"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>'
+  /* ---------------- lightbox ---------------- */
+  const lb = $('#lb'), lbImg = $('img', lb), lbPdf = $('.lb-pdf', lb);
+  let group = [], idx = 0;
+  const showLb = () => {
+    const b = group[idx];
+    lbImg.src = b.dataset.full;
+    lbImg.alt = ($('img', b) || {}).alt || '';
+    if (b.dataset.pdf) { lbPdf.href = b.dataset.pdf; lbPdf.textContent = fr ? 'Ouvrir le PDF ↗' : 'Open the PDF ↗'; lbPdf.hidden = false; } else lbPdf.hidden = true;
+    lb.classList.toggle('single', group.length < 2);
   };
-  vids.forEach(v => {
-    const host = v.parentElement; host.classList.add('vhost');
-    const bar = document.createElement('div'); bar.className = 'vctl';
-    const bp = document.createElement('button'); bp.type = 'button';
-    const bs = document.createElement('button'); bs.type = 'button';
-    const sync = () => {
-      bp.innerHTML = v.paused ? ICON.play : ICON.pause; bp.setAttribute('aria-label', v.paused ? 'Lecture / Play' : 'Pause');
-      bs.innerHTML = v.muted ? ICON.off : ICON.on; bs.setAttribute('aria-label', v.muted ? 'Activer le son / Sound on' : 'Couper le son / Mute');
-    };
-    bp.addEventListener('click', e => { e.stopPropagation(); v.paused ? v.play().catch(() => {}) : v.pause(); });
-    bs.addEventListener('click', e => { e.stopPropagation(); v.muted = !v.muted; if (!v.muted && v.paused) v.play().catch(() => {}); });
-    ['play', 'pause', 'volumechange'].forEach(ev => v.addEventListener(ev, () => vids.forEach(() => {}) || sync()));
-    bar.append(bp, bs); host.appendChild(bar); sync();
-    v.addEventListener('volumechange', () => document.querySelectorAll('.vctl').forEach(b => b.dispatchEvent(new Event('sync'))));
-    bar.addEventListener('sync', sync);
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-full]');
+    if (!b || b.closest('.lb')) return;
+    e.preventDefault();
+    const box = b.closest('.gal,.mini,.certs,.brandboard,.shot,.pn-b') || b.parentElement;
+    group = $$('[data-full]', box); idx = Math.max(0, group.indexOf(b));
+    showLb();
+    lb.showModal();
+  });
+  const step = d => { idx = (idx + d + group.length) % group.length; showLb(); };
+  $('.lb-p', lb).addEventListener('click', () => step(-1));
+  $('.lb-n', lb).addEventListener('click', () => step(1));
+  $('.lb-x', lb).addEventListener('click', () => lb.close());
+  lb.addEventListener('click', e => { if (e.target === lb || e.target.tagName === 'FIGURE') lb.close(); });
+  lb.addEventListener('keydown', e => { if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); });
+  let sx = null;
+  lb.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
+  lb.addEventListener('touchend', e => {
+    if (sx === null) return;
+    const dx = e.changedTouches[0].clientX - sx;
+    if (Math.abs(dx) > 50 && group.length > 1) step(dx < 0 ? 1 : -1);
+    sx = null;
   });
 
-  // lightbox
-  const lb = document.querySelector('.lb');
-  if (!('IntersectionObserver' in window)) document.querySelectorAll('.rv').forEach(el => el.classList.add('in'));
-  const lbImg = lb.querySelector('img');
-  document.querySelectorAll('.zoom').forEach(el => el.addEventListener('click', () => {
-    const img = el.tagName === 'IMG' ? el : el.querySelector('img');
-    lbImg.src = img.currentSrc || img.src; lbImg.alt = img.alt;
-    lb.classList.add('open');
-  }));
-  lb.addEventListener('click', () => lb.classList.remove('open'));
-  addEventListener('keydown', e => { if (e.key === 'Escape') lb.classList.remove('open'); });
-
-  document.getElementById('yr').textContent = new Date().getFullYear();
+  /* clock + year */
+  const clock = $('#clock');
+  if (clock) {
+    const f = new Intl.DateTimeFormat(fr ? 'fr-CH' : 'en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Zurich' });
+    const tick = () => { clock.textContent = f.format(new Date()); };
+    tick(); setInterval(tick, 30000);
+  }
+  const yr = $('#yr'); if (yr) yr.textContent = new Date().getFullYear();
 })();
