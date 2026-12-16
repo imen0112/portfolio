@@ -574,7 +574,7 @@ if(w!==here){{localStorage.setItem(k,w);location.replace(new URL(w==="en"?"en/":
     </div>
     <div class="side-cta">
       <a class="btn dark" href="mailto:{EMAIL}">{t(("Me contacter", "Get in touch"))}</a>
-      <a class="btn" href="{cv}" target="_blank" rel="noopener">CV <span aria-hidden="true">↓</span></a>
+      <div class="cvw"><button class="btn cv-btn" type="button" aria-haspopup="true" aria-expanded="false">CV <span aria-hidden="true">↓</span></button><span class="cvm" role="menu"><a role="menuitem" href="assets/cv/Imen_Ketata_CV_FR.pdf" data-cv="Imen_Ketata_CV_FR.pdf" target="_blank" rel="noopener"><b>FR</b>{t(("CV en français", "CV in French"))}</a><a role="menuitem" href="assets/cv/Imen_Ketata_CV_EN.pdf" data-cv="Imen_Ketata_CV_EN.pdf" target="_blank" rel="noopener"><b>EN</b>{t(("CV en anglais", "CV in English"))}</a></span></div>
       <a class="btn icon" href="{LINKEDIN}" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24"><path d="M6.5 8.5h-3V20h3zM5 3.5a1.75 1.75 0 1 0 0 3.5 1.75 1.75 0 0 0 0-3.5zM20.5 13.4c0-3-1.6-5.1-4.4-5.1-1.5 0-2.5.8-2.9 1.6V8.5h-3V20h3v-6c0-1.5.4-2.9 2.2-2.9s1.9 1.6 1.9 3V20h3z"/></svg></a>
     </div>
   </div>
@@ -612,7 +612,7 @@ if(w!==here){{localStorage.setItem(k,w);location.replace(new URL(w==="en"?"en/":
     <div class="ct rv">
       <a class="ct-main" href="mailto:{EMAIL}"><small>E-mail</small><span>{EMAIL}</span>{ARROW}</a>
       <a href="{LINKEDIN}" target="_blank" rel="noopener"><small>LinkedIn</small><span>/in/imen-ketata-0112</span>{ARROW}</a>
-      <a href="{cv}" target="_blank" rel="noopener"><small>CV</small><span>{t(("Télécharger le PDF", "Download the PDF"))}</span>{ARROW}</a>
+      <div class="cvw ct-cv"><button class="cv-btn" type="button" aria-haspopup="true" aria-expanded="false"><small>CV</small><span>{t(("Télécharger le CV", "Download the CV"))}</span>{ARROW}</button><span class="cvm" role="menu"><a role="menuitem" href="assets/cv/Imen_Ketata_CV_FR.pdf" data-cv="Imen_Ketata_CV_FR.pdf" target="_blank" rel="noopener"><b>FR</b>{t(("CV en français", "CV in French"))}</a><a role="menuitem" href="assets/cv/Imen_Ketata_CV_EN.pdf" data-cv="Imen_Ketata_CV_EN.pdf" target="_blank" rel="noopener"><b>EN</b>{t(("CV en anglais", "CV in English"))}</a></span></div>
     </div>
     <p class="foot"><span>© <span id="yr">2026</span> Imen Ketata</span><span>Lausanne · <b id="clock"></b></span></p>
   </section>

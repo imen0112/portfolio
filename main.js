@@ -271,3 +271,16 @@
   }
   const yr = $('#yr'); if (yr) yr.textContent = new Date().getFullYear();
 })();
+
+/* CV: choose French or English, then open it and download it */
+(() => {
+  const close = () => document.querySelectorAll('.cvw.open').forEach(w => { w.classList.remove('open'); w.querySelector('.cv-btn').setAttribute('aria-expanded', 'false'); });
+  document.addEventListener('click', e => {
+    const btn = e.target.closest('.cv-btn');
+    if (btn) { const w = btn.parentElement, was = w.classList.contains('open'); close(); if (!was) { w.classList.add('open'); btn.setAttribute('aria-expanded', 'true'); } return; }
+    const a = e.target.closest('.cvm a');
+    if (a) { const d = document.createElement('a'); d.href = a.href; d.download = a.dataset.cv; document.body.appendChild(d); d.click(); d.remove(); setTimeout(close, 50); return; }
+    if (!e.target.closest('.cvw')) close();
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+})();

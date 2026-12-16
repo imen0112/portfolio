@@ -845,3 +845,21 @@ button.pc:hover .pc-go .ar{transform:translateX(4px)}
 /* warm sunset palette (yellow → coral → pink → plum), not a rainbow */
 .side::before{background:linear-gradient(90deg,#f2c14e,#f0895e,#e86aa6,#9b3f7a)}
 .me b{font-size:1.75rem;background:linear-gradient(90deg,#e0a526 0%,#f0895e 35%,#e86aa6 68%,#9b3f7a 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* CV language menu */
+.cvw{position:relative;display:inline-flex}
+.cv-btn{cursor:pointer;font:inherit}
+.cvm{position:absolute;left:0;bottom:calc(100% + 8px);z-index:60;display:grid;gap:4px;min-width:190px;padding:6px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 40px -18px rgba(25,23,20,.45);opacity:0;transform:translateY(6px) scale(.97);pointer-events:none;transition:opacity .2s,transform .25s var(--spring)}
+.cvw.open .cvm{opacity:1;transform:none;pointer-events:auto}
+.cvm a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;color:var(--ink);font-size:.9rem;text-decoration:none;white-space:nowrap}
+.cvm a:hover{background:#fcf4de}
+.cvm b{display:grid;place-items:center;width:30px;height:22px;border-radius:6px;background:linear-gradient(90deg,#f2c14e,#e86aa6);color:#fff;font-size:.7rem;letter-spacing:.04em}
+.ct-cv{display:block}
+.ct-cv .cv-btn{all:unset;box-sizing:border-box;cursor:pointer;width:100%}
+.ct-cv .cvm{left:auto;right:0}
+.ct-cv .cv-btn{display:grid;grid-template-columns:110px minmax(0,1fr) auto;align-items:center;gap:12px;padding:18px 4px;border-bottom:1px solid rgba(255,255,255,.15);font-size:clamp(1rem,1.8vw,1.35rem);font-weight:500;color:inherit;transition:padding .4s var(--ease),color .25s}
+.ct-cv .cv-btn small{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.5)}
+.ct-cv .cv-btn:hover{padding-left:14px;color:#ff9a80}
+.ct .cvm a{display:flex;grid-template-columns:none;padding:10px 12px;border-bottom:0;font-size:.95rem;color:var(--ink)}
+.ct .cvm a:hover{padding-left:12px;color:var(--ink)}
+.ct .cvm{bottom:auto;top:calc(100% + 6px)}
+@media (max-width:640px){.ct-cv .cv-btn{grid-template-columns:minmax(0,1fr) auto;padding:16px 2px}.ct-cv .cv-btn small{display:none}}
