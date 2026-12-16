@@ -528,6 +528,11 @@ def page(lang):
 <title>{title}</title>
 <meta name="description" content="{desc}">
 <link rel="canonical" href="{url}">
+<script>(function(){{try{{var k="ik-lang",p=localStorage.getItem(k),here="{lang}";
+document.addEventListener("click",function(e){{var a=e.target.closest&&e.target.closest(".lng-sw a");if(a)localStorage.setItem(k,a.getAttribute("hreflang"));}});
+if(p)return;var w=((navigator.languages&&navigator.languages[0])||navigator.language||"").toLowerCase().slice(0,2)==="fr"?"fr":"en";
+if(w!==here){{localStorage.setItem(k,w);location.replace(new URL(w==="en"?"en/":"./",document.baseURI).href+location.hash);}}}}catch(e){{}}}})();</script>
+
 <link rel="alternate" hreflang="fr" href="{SITE}">
 <link rel="alternate" hreflang="en" href="{SITE}en/">
 <meta property="og:title" content="{title}">
@@ -545,14 +550,14 @@ def page(lang):
 <script>(function(d){{d.classList.add("js");try{{if(!sessionStorage.getItem("ik-intro")&&!matchMedia("(prefers-reduced-motion:reduce)").matches&&!location.hash){{d.classList.add("intro");sessionStorage.setItem("ik-intro","1")}}}}catch(e){{}}}})(document.documentElement)</script>
 </head>
 <body>
-<div class="intro-screen" aria-hidden="true"><p class="is-name">{letters}</p><p class="is-sub">{t(("Marketing · contenu · développement commercial", "Marketing · content · business development"))}</p><div class="is-cur"><i style="--c:#f2d489"></i><i style="--c:#e86aa6"></i><i style="--c:#7dbb42"></i><i style="--c:#e6d8bf"></i><i style="--c:#1e3a5f"></i></div></div>
+<div class="intro-screen" aria-hidden="true"><p class="is-name">{letters}</p><p class="is-sub">{t(("Marketing · contenu · développement commercial", "Marketing · content · business development"))}</p><div class="is-cur"><i style="--c:#f2c14e"></i><i style="--c:#f0895e"></i><i style="--c:#e86aa6"></i><i style="--c:#9b3f7a"></i><i style="--c:#2b2250"></i></div></div>
 <a class="skip" href="#parcours">{t(("Aller au contenu", "Skip to content"))}</a>
 
 <div class="shell">
 <aside class="side">
   <div class="side-in">
     <div class="side-top">
-      <a class="me" href="#top"><span><b>Imen Ketata</b><small>{t(HERO["place"])}</small></span></a>
+      <a class="me" href="#top"><span><b>Imen Ketata</b></span></a>
       <div class="lng-sw"><a href="{fr_href}" hreflang="fr" class="{"on" if lang == "fr" else ""}">FR</a><a href="{en_href}" hreflang="en" class="{"on" if lang == "en" else ""}">EN</a></div>
     </div>
     <p class="hello">{t(HERO["hello"])}</p>
@@ -578,14 +583,14 @@ def page(lang):
 <main class="main" id="top">
   <section class="intro">
     <div class="figs">{figures}</div>
-    <div class="glance rv">
-      <div class="glance-h"><h2>{t(("Mon parcours, de 2017 à aujourd'hui", "My journey, from 2017 to today"))}</h2><p>{t(("Chaque barre mène à son projet.", "Each bar takes you to its project."))}</p></div>
-      {ribbon()}
-    </div>
   </section>
 
   <section class="journey" id="parcours">
     <h2 class="sr">{t(("Parcours et projets", "Journey and projects"))}</h2>
+    <div class="glance rv">
+      <div class="glance-h"><h2>{t(("Mon parcours, de 2017 à aujourd'hui", "My journey, from 2017 to today"))}</h2><p>{t(("Chaque barre mène à son projet.", "Each bar takes you to its project."))}</p></div>
+      {ribbon()}
+    </div>
     {journey_blocks()}
   </section>
 

@@ -838,3 +838,10 @@ button.pc:hover .pc-go .ar{transform:translateX(4px)}
 .cg-i span{font-size:.85rem;padding:0}
 .cg-i small{font-size:.75rem}
 .cg-i:hover{transform:translateY(-2px)}
+/* name in the corner: bigger, in the brand colours */
+.me b{font-family:var(--serif,inherit);font-size:1.6rem;font-weight:700;letter-spacing:-.02em;line-height:1.1;background:linear-gradient(90deg,var(--acc),var(--bp) 55%,var(--ki));-webkit-background-clip:text;background-clip:text;color:transparent}
+.journey>.glance{margin-bottom:clamp(28px,4vw,48px)}
+#parcours{scroll-margin-top:16px}
+/* warm sunset palette (yellow → coral → pink → plum), not a rainbow */
+.side::before{background:linear-gradient(90deg,#f2c14e,#f0895e,#e86aa6,#9b3f7a)}
+.me b{font-size:1.75rem;background:linear-gradient(90deg,#e0a526 0%,#f0895e 35%,#e86aa6 68%,#9b3f7a 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
