@@ -5,7 +5,7 @@ import hashlib
 from pathlib import Path
 
 from content import (HERO, FIGURES, RIBBON, RIBBON_START, RIBBON_END, YEARS, CATS, CAT, PANELS,
-                     VIDEO_CAPTIONS, SCENARIOS, SKILLS, TOOLS, LANGS, CERTS, FLOWS, SHORT)
+                     VIDEO_CAPTIONS, SCENARIOS, SKILLS, TOOLS, LANGS, CERTS, FLOWS, SHORT, LOGOS, BRAND, CERT_ALL)
 
 PROD_CAPTIONS = {
     "psp-eljem-ferme": ("El Jem · coffret fermé", "El Jem · closed box"),
@@ -140,7 +140,7 @@ def ribbon():
                 cls = "bar" + (" now" if b >= RIBBON_END else "") + (" out" + side if b - a < 1 else "")
                 bs.append(f'<a class="{cls}" href="#{target}" style="--l:{left:.2f}%;--w:{width:.2f}%;--c:var(--{color})" title="{plain(name)}"><span>{t(name)}</span></a>')
             rs.append(f'<div class="lane-t">{"".join(bs)}</div>')
-        groups.append(f'<div class="lane" data-cat="{cat}"><button class="lane-n" type="button" data-cat-go="{cat}">{t(CAT[cat])}</button><div class="lane-rows">{"".join(rs)}</div></div>')
+        groups.append(f'<div class="lane" data-cat="{cat}"><button class="lane-n" type="button" data-cat-go="{cat}">{t(("Éducation & recherche", "Education & research") if cat == "edu" else CAT[cat])}</button><div class="lane-rows">{"".join(rs)}</div></div>')
     return f'''<div class="ribbon">
   <div class="rb-scroll"><div class="rb-in">
     <div class="rb-years"><span class="lane-n"></span><div>{years}</div></div>
@@ -169,9 +169,16 @@ def cover(p):
 def certs_html(certs):
     out = []
     for fid, label in certs:
-        out.append(f'''<button class="cert" type="button" data-full="assets/certificats/{fid}.webp" data-pdf="assets/certificats/Imen_Ketata_{fid}.pdf">
+        out.append(f'''<button class="cert" type="button" data-full="assets/certificats/{fid}.webp">
   <img src="assets/certificats/{fid}.webp" alt="" loading="lazy"><span>{t(label)}</span></button>''')
     return '<div class="certs">' + "".join(out) + "</div>"
+
+
+def cert_gallery():
+    out = []
+    for fid, label, src in CERT_ALL:
+        out.append(f'''<button class="cert cg-i rv" type="button" data-full="assets/certificats/{fid}.webp"><img src="assets/certificats/{fid}.webp" alt="" loading="lazy"><span>{t(label)}<small>{src}</small></span></button>''')
+    return "".join(out)
 
 
 def entry(e):
@@ -285,28 +292,122 @@ def win_media(e):
 TODAY_PAIR = ("aujourd'hui", "today")
 
 
-def window(e, cat, i, n):
-    TODAY = t(TODAY_PAIR)
+def spans():
+    out = {}
+    for _, rows in RIBBON:
+        for row in rows:
+            for bid, _l, a, b, _c in row:
+                out[bid] = (a, b)
+    for y, _, items in YEARS:
+        for e in items:
+            out.setdefault(e["id"], (y + .5, y + .5))
+    return out
+
+
+def year_label(a, b):
+    ya, yb = int(a), int(b)
+    if b >= 2027:
+        return f'{ya} – {t(TODAY_PAIR)}'
+    return str(ya) if ya == yb or b - a < .7 else f"{ya} – {yb}"
+
+
+def pro_card(e, size):
+    col = e.get("color", "ar")
+    p = PANELS.get(e["id"], {})
+    role = p.get("role") or e["title"]
+    live = f'<span class="pc-live">{t(("En cours", "Ongoing"))}</span>' if e.get("now") else ""
+    name = t(SHORT.get(e["id"], e["title"]))
+    if size == "s":
+        return f'''<article class="pc pc-s" id="{e["id"]}" style="--c:var(--{col});--cs:var(--{col}-soft)">
+  <h4>{name}</h4>
+  <p class="pc-role">{t(e["title"])}</p>
+  <p class="pc-txt">{t(e["text"])}</p>
+  <p class="pc-when">{t(e["when"])}</p>
+</article>'''
+    return f'''<button class="pc pc-{size}" id="{e["id"]}" type="button" data-panel="{e["id"]}" style="--c:var(--{col});--cs:var(--{col}-soft)">
+  <span class="pc-img{" contain" if e.get("contain") else ""}">{icon_img(e)}</span>
+  {live}
+  <span class="pc-body">
+    <span class="pc-name">{name}</span>
+    <span class="pc-role">{t(role)}</span>
+    <span class="pc-go">{t(("Voir le projet", "See the project"))} {ARROW}</span>
+  </span>
+</button>'''
+
+
+def year_row(e, sp):
+    col = e.get("color", "ar")
+    a, b = sp[e["id"]]
+    tag = f'<span class="tag t-{e["cat"]}">{t(CAT[e["cat"]])}</span>' if e["cat"] == "rech" else ""
+    extra = certs_html(e["certs"]) if e.get("certs") else ""
+    if e.get("link"):
+        href, label = e["link"]
+        extra += f'<a class="yl-ext" href="{href}" target="_blank" rel="noopener">{t(label)} ↗</a>'
+    cta = (f'<button class="yl-open" type="button" data-panel="{e["id"]}">{t(("Voir le détail", "See the detail"))} {ARROW}</button>'
+           if e.get("panel") else "")
+    thumb = f'<span class="yl-thumb logo">{logo_mark(e)}</span>' if e["id"] in LOGOS else ""
+    return f'''<li class="yl-row rv" id="{e["id"]}" style="--c:var(--{col});--cs:var(--{col}-soft)">
+  <span class="yl-y">{year_label(a, b)}</span>
+  <div class="yl-card">
+    {thumb}
+    <div class="yl-body">
+      <p class="yl-meta">{tag}<span>{t(e["when"])}</span></p>
+      <h4>{t(e["title"])}</h4>
+      <p class="yl-org">{t(e["org"])}</p>
+      <p class="yl-txt">{t(e["text"])}</p>
+      {extra}
+      {cta}
+    </div>
+  </div>
+</li>'''
+
+
+def logo_mark(e):
+    spec = LOGOS.get(e["id"], "")
+    if spec.startswith("svg:"):
+        return f'<span class="mk mk-svg"><img src="assets/logos/{spec[4:]}.svg" alt="" loading="lazy"></span>'
+    if spec.startswith("img:"):
+        return f'<span class="mk">{img(spec[4:], SHORT.get(e["id"], e["title"]) if isinstance(SHORT.get(e["id"]), str) else "")}</span>'
+    return f'<span class="mk mk-glyph">{e.get("glyph", "")}</span>'
+
+
+def pro_tile(e):
+    col = e.get("color", "ar")
+    p = PANELS.get(e["id"], {})
+    role = p.get("role") or e["title"]
+    live = f'<span class="pt-live">{t(("En cours", "Ongoing"))}</span>' if e.get("now") else ""
+    bb, bf = BRAND.get(e["id"], ("var(--ink)", "#fff"))
+    return f'''<button class="pt" type="button" data-win="{e["id"]}" id="{e["id"]}" style="--c:var(--{col});--cs:var(--{col}-soft);--bb:{bb};--bf:{bf}">
+  {live}
+  <span class="pt-logo">{logo_mark(e)}</span>
+  <span class="pt-body">
+    <span class="pt-name">{t(SHORT.get(e["id"], e["title"]))}</span>
+    <span class="pt-role">{t(role)}</span>
+  </span>
+  <span class="pt-plus" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+</button>'''
+
+
+def pro_window(e, i, n):
     col = e.get("color", "ar")
     live = f'<span class="live">{t(("en cours", "ongoing"))}</span>' if e.get("now") else ""
-    since = f'<p class="ow-since"><span>{t(e["since"])}</span><i></i><span>{TODAY}</span></p>' if e.get("now") else ""
+    since = f'<p class="ow-since"><span>{t(e["since"])}</span><i></i><span>{t(TODAY_PAIR)}</span></p>' if e.get("now") else ""
     extra = ""
-    if e.get("certs"):
-        extra += certs_html(e["certs"])
     if e.get("link"):
         href, label = e["link"]
         extra += f'<a class="ext" href="{href}" target="_blank" rel="noopener">{t(label)} ↗</a>'
-    cta = (f'<button class="ow-open" type="button" data-panel="{e["id"]}">{t(("Ouvrir le projet complet", "Open the full project"))} {ARROW}</button>'
+    cta = (f'<button class="ow-open" type="button" data-panel="{e["id"]}">{t(("Voir le projet", "See the project"))} {ARROW}</button>'
            if e.get("panel") else "")
-    return f'''<article class="os-win" data-win="{e["id"]}" data-cat="{cat}" style="--c:var(--{col});--cs:var(--{col}-soft)" hidden aria-label="{plain(e["title"])}">
+    return f'''<article class="pw-card" data-card="{e["id"]}" style="--c:var(--{col});--cs:var(--{col}-soft)" hidden>
   <header class="ow-bar">
-    <span class="ow-dots"><button class="ow-close" type="button" aria-label="Fermer / Close"></button><button class="ow-max" type="button" aria-label="Agrandir / Maximise"></button></span>
+    <span class="ow-lg">{logo_mark(e)}</span>
     <span class="ow-t">{t(SHORT.get(e["id"], e["title"]))}</span>
-    <span class="ow-nav"><button type="button" data-step="-1" aria-label="Précédent / Previous">‹</button><span>{i + 1}/{n}</span><button type="button" data-step="1" aria-label="Suivant / Next">›</button></span>
+    <span class="ow-nav"><button type="button" data-step="-1" aria-label="Précédent / Previous">‹</button><span>{i + 1} / {n}</span><button type="button" data-step="1" aria-label="Suivant / Next">›</button></span>
+    <button class="ow-close" type="button" aria-label="Fermer / Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   </header>
   <div class="ow-body">
-    {win_media(e)}
-    <p class="meta"><span class="tag t-{cat}">{t(CAT[cat])}</span><span>{t(e["when"])}</span>{live}</p>
+    {win_media(e).replace('ow-media', 'ow-media')}
+    <p class="meta"><span>{t(e["when"])}</span>{live}</p>
     <h3>{t(e["title"])}</h3>
     <p class="org">{t(e["org"])}</p>
     {since}
@@ -317,37 +418,42 @@ def window(e, cat, i, n):
 </article>'''
 
 
-def desktop():
-    groups = items_by_cat()
-    sets, wins, dock = [], [], []
-    for c, label in CATS:
-        es = groups[c]
-        icons = []
-        for e in es:
-            col = e.get("color", "ar")
-            live = '<i class="ic-live"></i>' if e.get("now") else ""
-            few = not any(x.get("now") for x in es) and len(es) <= 4
-            cls = "ic" + (" contain" if e.get("contain") else "") + (" big" if e.get("now") or few else "")
-            icons.append(f'<button class="{cls}" type="button" data-item="{e["id"]}" style="--c:var(--{col})"><span class="ic-img">{icon_img(e)}{live}</span><span class="ic-n">{t(SHORT.get(e["id"], e["title"]))}</span></button>')
-        if any(e.get("now") for e in es):
-            icons.insert(0, f'<span class="os-lbl l-now">{t(("En cours", "Ongoing"))}</span><span class="os-lbl l-past">{t(("Missions terminées", "Past roles"))}</span>')
-        sets.append(f'<div class="os-set" data-set="{c}"{"" if c == "pro" else " hidden"}>{"".join(icons)}</div>')
-        wins += [window(e, c, i, len(es)) for i, e in enumerate(es)]
-        dock.append(f'<button type="button" class="os-folder{" on" if c == "pro" else ""}" data-cat="{c}"><span class="fd"><svg viewBox="0 0 24 24">{CAT_ICON[c]}</svg><em>{len(es)}</em></span><span>{t(label)}</span></button>')
-    return f'''<div class="os rv">
-  <div class="os-frame">
-    <div class="os-screen" data-cat="pro">
-      <div class="os-bar"><b>Imen&nbsp;OS</b><span class="os-where">{"".join(f'<span data-cat="{c}"{"" if c == "pro" else " hidden"}>{t(l)}</span>' for c, l in CATS)}</span><span class="os-hint">{t(("Glisse les icônes · clique pour ouvrir", "Drag the icons · click to open"))}</span><b class="os-clock" id="osclock"></b></div>
-      <div class="os-desk">
-        {"".join(sets)}
-        {"".join(wins)}
-      </div>
-      <nav class="os-dock" aria-label="Catégories / Categories">{"".join(dock)}</nav>
-    </div>
-  </div>
-  <div class="os-foot"></div>
-</div>'''
+PRO_ORDER = ["petit-savoir", "beauty-pass", "le-raccordement", "alpen-health", "kiarsy", "the-bakers", "brandsroom", "bovine", "ha"]
 
+
+def pro_block(pro):
+    pro = sorted(pro, key=lambda e: PRO_ORDER.index(e["id"]) if e["id"] in PRO_ORDER else 99)
+    tiles = "".join(pro_tile(e) for e in pro)
+    wins = "".join(pro_window(e, i, len(pro)) for i, e in enumerate(pro))
+    return f'''<div class="pt-grid rv">{tiles}</div>
+    <dialog class="pw" id="pwin" aria-label="Projet / Project">{wins}</dialog>'''
+
+
+def journey_blocks():
+    g = items_by_cat()
+    sp = spans()
+    pro = g["pro"]
+    now = [e for e in pro if e.get("now")]
+    rest = [e for e in pro if not e.get("now") and e.get("panel")]
+    small = [e for e in pro if not e.get("panel")]
+    edu = sorted(g["edu"] + g["rech"], key=lambda e: -sp[e["id"]][0])
+    asso = sorted(g["asso"], key=lambda e: -sp[e["id"]][0])
+    head = lambda n, title, sub, cnt, bid: (f'<header class="blk-h rv" id="b-{bid}"><span class="blk-n">{n}</span>'
+                                             f'<h3>{t(title)}</h3><p>{t(sub)}</p><em>{cnt}</em></header>')
+    return f'''<div class="blocks">
+  <section class="blk blk-pro">
+    {head("01", ("Projets professionnels", "Professional projects"), ("Ce que j'ai fait dans chaque entreprise. Ouvre un projet pour voir quand et comment.", "What I did in each company. Open a project to see when and how."), len(pro), "pro")}
+    {pro_block(pro)}
+  </section>
+  <section class="blk blk-edu">
+    {head("02", ("Éducation & recherche", "Education & research"), ("Du bachelor au mémoire de master, année par année.", "From the bachelor to the master's thesis, year by year."), len(edu), "edu")}
+    <ol class="yl">{"".join(year_row(e, sp) for e in edu)}</ol>
+  </section>
+  <section class="blk blk-asso">
+    {head("03", ("Associatif", "Volunteering"), ("Mes engagements, année par année.", "My commitments, year by year."), len(asso), "asso")}
+    <ol class="yl">{"".join(year_row(e, sp) for e in asso)}</ol>
+  </section>
+</div>'''
 
 def panel(pid, p):
     logo = ""
@@ -439,14 +545,14 @@ def page(lang):
 <script>(function(d){{d.classList.add("js");try{{if(!sessionStorage.getItem("ik-intro")&&!matchMedia("(prefers-reduced-motion:reduce)").matches&&!location.hash){{d.classList.add("intro");sessionStorage.setItem("ik-intro","1")}}}}catch(e){{}}}})(document.documentElement)</script>
 </head>
 <body>
-<div class="intro-screen" aria-hidden="true"><p class="is-name">{letters}</p><div class="is-bars"><i style="--c:var(--ps)"></i><i style="--c:var(--bp)"></i><i style="--c:var(--lr)"></i><i style="--c:var(--al)"></i><i style="--c:var(--ki)"></i></div></div>
+<div class="intro-screen" aria-hidden="true"><p class="is-name">{letters}</p><p class="is-sub">{t(("Marketing · contenu · développement commercial", "Marketing · content · business development"))}</p><div class="is-cur"><i style="--c:#f2d489"></i><i style="--c:#e86aa6"></i><i style="--c:#7dbb42"></i><i style="--c:#e6d8bf"></i><i style="--c:#1e3a5f"></i></div></div>
 <a class="skip" href="#parcours">{t(("Aller au contenu", "Skip to content"))}</a>
 
 <div class="shell">
 <aside class="side">
   <div class="side-in">
     <div class="side-top">
-      <a class="me" href="#top"><img src="assets/img/imen.webp" alt="" width="46" height="46"><span><b>Imen Ketata</b><small>{t(HERO["place"])}</small></span></a>
+      <a class="me" href="#top"><span><b>Imen Ketata</b><small>{t(HERO["place"])}</small></span></a>
       <div class="lng-sw"><a href="{fr_href}" hreflang="fr" class="{"on" if lang == "fr" else ""}">FR</a><a href="{en_href}" hreflang="en" class="{"on" if lang == "en" else ""}">EN</a></div>
     </div>
     <p class="hello">{t(HERO["hello"])}</p>
@@ -473,14 +579,14 @@ def page(lang):
   <section class="intro">
     <div class="figs">{figures}</div>
     <div class="glance rv">
-      <div class="glance-h"><h2>{t(("Mon parcours, de 2017 à aujourd'hui", "My journey, from 2017 to today"))}</h2><p>{t(("Chaque barre ouvre son projet sur l'écran ci-dessous.", "Each bar opens its project on the screen below."))}</p></div>
+      <div class="glance-h"><h2>{t(("Mon parcours, de 2017 à aujourd'hui", "My journey, from 2017 to today"))}</h2><p>{t(("Chaque barre mène à son projet.", "Each bar takes you to its project."))}</p></div>
       {ribbon()}
     </div>
   </section>
 
   <section class="journey" id="parcours">
     <h2 class="sr">{t(("Parcours et projets", "Journey and projects"))}</h2>
-    {desktop()}
+    {journey_blocks()}
   </section>
 
   <section class="skills" id="savoir-faire">
@@ -488,6 +594,11 @@ def page(lang):
     <div class="sks">{skills}</div>
     <div class="tools rv">{tools}</div>
     <div class="langs rv"><small>{t(("Langues", "Languages"))}</small><div>{langs}</div></div>
+  </section>
+
+  <section class="certsec" id="certifications">
+    <h2 class="sec-t rv">{t(("Diplôme & certifications", "Degree & certificates"))}</h2>
+    <div class="cg">{cert_gallery()}</div>
   </section>
 
   <section class="contact" id="contact">

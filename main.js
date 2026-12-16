@@ -11,11 +11,12 @@
     const skip = () => root.classList.add('intro-skip');
     addEventListener('pointerdown', skip, { once: true });
     addEventListener('keydown', skip, { once: true });
-    setTimeout(() => root.classList.remove('intro'), 2300);
+    setTimeout(() => root.classList.remove('intro'), 2900);
   }
 
   /* reveal on scroll */
   $$('.glance .bar').forEach((b, i) => b.style.setProperty('--i', i));
+  $$('.pt-grid .pt').forEach((b, i) => b.style.setProperty('--k', i));
   const io = new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
   }), { rootMargin: '0px 0px -8% 0px', threshold: .08 });
@@ -54,159 +55,66 @@
   const rbs = $('.rb-scroll');
   if (rbs && rbs.scrollWidth > rbs.clientWidth) rbs.scrollLeft = rbs.scrollWidth;
 
-  /* ---------------- the desktop: icons, windows, dock ---------------- */
-  const os = $('.os-screen');
-  const desk = $('.os-desk');
-  const free = () => matchMedia('(min-width: 760px) and (pointer: fine)').matches;
-  let z = 10, cascade = 0;
-  const setCat = c => {
-    if (!os) return;
-    os.dataset.cat = c;
-    $$('.os-folder').forEach(f => f.classList.toggle('on', f.dataset.cat === c));
-    $$('.os-set').forEach(st => { st.hidden = st.dataset.set !== c; });
-    $$('.os-where [data-cat]').forEach(w => { w.hidden = w.dataset.cat !== c; });
-    $$('.os-win').forEach(w => { if (w.dataset.cat !== c) w.hidden = true; });
-    os.classList.toggle('has-win', $$('.os-win').some(x => !x.hidden));
-    layIcons();
-    if (!reduce) $$('.os-set:not([hidden]) .ic').forEach((ic, k) => ic.animate([{ opacity: 0, transform: 'translateY(12px) scale(.9)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: k * 50, easing: 'cubic-bezier(.34,1.4,.5,1)', fill: 'backwards' }));
+  /* ---------------- journey blocks: the ribbon leads to its block or project ---------------- */
+  const flash = el => {
+    if (reduce) return;
+    el.animate([{ boxShadow: '0 0 0 0 rgba(255,90,54,0)' }, { boxShadow: '0 0 0 6px rgba(255,90,54,.35)' }, { boxShadow: '0 0 0 0 rgba(255,90,54,0)' }],
+      { duration: 1400, delay: 450, easing: 'ease-out' });
   };
-  /* place the icons of the visible set in a loose grid (desktop only) */
-  const layIcons = () => {
-    const st = $('.os-set:not([hidden])');
-    if (!st || !desk) return;
-    const ics = $$('.ic', st);
-    if (!free()) { ics.forEach(ic => { ic.style.left = ''; ic.style.top = ''; }); return; }
-    const W = desk.clientWidth, H = desk.clientHeight;
-    const big = ics.filter(i => i.classList.contains('big'));
-    const small = ics.filter(i => !i.classList.contains('big'));
-    big.forEach((ic, k) => {
-      if (ic.dataset.moved) return;
-      ic.style.left = (30 + k * 172) + 'px';
-      ic.style.top = (36 + (k % 2) * 30) + 'px';
-    });
-    const ln = $('.l-now', st), lp = $('.l-past', st);
-    if (ln) { ln.style.left = '34px'; ln.style.top = '10px'; }
-    if (lp) { lp.style.left = '34px'; lp.style.top = '222px'; }
-    const cols = Math.max(3, Math.floor((W - 40) / 120));
-    small.forEach((ic, k) => {
-      if (ic.dataset.moved) return;
-      const r = Math.floor(k / cols), cl = k % cols;
-      const y0 = big.length ? 250 : 34;
-      ic.style.left = Math.min(W - 112, 28 + cl * 120 + (r % 2) * 24) + 'px';
-      ic.style.top = Math.min(H - 124, y0 + r * 124) + 'px';
-    });
-  };
-  const front = w => { w.style.zIndex = ++z; $$('.os-win').forEach(x => x.classList.toggle('top', x === w)); };
-  const openWin = id => {
-    const w = $(`.os-win[data-win="${id}"]`);
-    if (!w) return;
-    if (w.dataset.cat !== os.dataset.cat) setCat(w.dataset.cat);
-    const wasOpen = !w.hidden;
-    w.hidden = false;
-    front(w);
-    if (!wasOpen && free() && !w.style.left) {
-      const W = desk.clientWidth, H = desk.clientHeight;
-      const ww = Math.min(470, W - 40);
-      w.style.width = ww + 'px';
-      w.style.left = Math.max(16, W - ww - 36 - (cascade % 4) * 30) + 'px';
-      w.style.top = Math.max(12, Math.min(H - 320, 18 + (cascade % 4) * 26)) + 'px';
-      cascade++;
-    }
-    if (!reduce && !wasOpen) w.animate([{ opacity: 0, transform: 'scale(.92) translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 340, easing: 'cubic-bezier(.34,1.4,.5,1)' });
-    $$('.ow-media video', w).forEach(v => { if (!v.src && v.dataset.src) v.src = v.dataset.src; if (!reduce) v.play().catch(() => {}); });
-    $$('.ic').forEach(ic => ic.classList.toggle('sel', ic.dataset.item === id));
-    os.classList.add('has-win');
-    if (!free()) { $('.ow-body', w).scrollTop = 0; os.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); }
-  };
-  const closeWin = w => {
-    $$('video', w).forEach(v => v.pause());
-    const done = () => {
-      w.hidden = true; w.classList.remove('max');
-      os.classList.toggle('has-win', $$('.os-win').some(x => !x.hidden));
-      $$('.ic').forEach(ic => { if (ic.dataset.item === w.dataset.win) ic.classList.remove('sel'); });
-    };
-    if (reduce) done(); else w.animate([{ opacity: 1 }, { opacity: 0, transform: 'scale(.94)' }], { duration: 170 }).onfinish = done;
-  };
-  /* drag: icons and window title bars (mouse, desktop only) */
-  const drag = (el, handle, onTap) => {
-    handle.addEventListener('pointerdown', e => {
-      if (e.button !== 0 || e.target.closest('.ow-dots button, .ow-nav button')) return;
-      const sx = e.clientX, sy = e.clientY, ox = el.offsetLeft, oy = el.offsetTop;
-      let moved = false;
-      const mv = ev => {
-        if (!free() || el.classList.contains('max')) return;
-        const dx = ev.clientX - sx, dy = ev.clientY - sy;
-        if (!moved && Math.hypot(dx, dy) < 5) return;
-        moved = true; el.classList.add('dragging');
-        el.style.left = Math.max(-el.offsetWidth + 90, Math.min(desk.clientWidth - 70, ox + dx)) + 'px';
-        el.style.top = Math.max(0, Math.min(desk.clientHeight - 44, oy + dy)) + 'px';
-      };
-      const up = () => {
-        window.removeEventListener('pointermove', mv);
-        window.removeEventListener('pointerup', up);
-        el.classList.remove('dragging');
-        if (moved) el.dataset.moved = 1; else if (onTap) onTap();
-      };
-      window.addEventListener('pointermove', mv);
-      window.addEventListener('pointerup', up);
-      if (el.classList.contains('os-win')) front(el);
-    });
-  };
-  if (os) {
-    $$('.ic').forEach(ic => {
-      drag(ic, ic, () => openWin(ic.dataset.item));
-      ic.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openWin(ic.dataset.item); } });
-    });
-    $$('.os-win').forEach(w => {
-      drag(w, $('.ow-bar', w));
-      w.addEventListener('pointerdown', () => front(w));
-      $('.ow-close', w).addEventListener('click', () => closeWin(w));
-      $('.ow-max', w).addEventListener('click', () => w.classList.toggle('max'));
-      $('.ow-bar', w).addEventListener('dblclick', () => w.classList.toggle('max'));
-      $$('[data-step]', w).forEach(b => b.addEventListener('click', () => {
-        const sib = $$(`.os-win[data-cat="${w.dataset.cat}"]`);
-        const n = sib[(sib.indexOf(w) + Number(b.dataset.step) + sib.length) % sib.length];
-        $$('video', w).forEach(v => v.pause());
-        const max = w.classList.contains('max');
-        n.style.left = w.style.left; n.style.top = w.style.top; n.style.width = w.style.width;
-        w.hidden = true; w.classList.remove('max');
-        n.classList.toggle('max', max);
-        openWin(n.dataset.win);
-        $('.ow-body', n).scrollTop = 0;
-      }));
-    });
-    $$('.os-folder').forEach(f => f.addEventListener('click', () => setCat(f.dataset.cat)));
-    document.addEventListener('keydown', e => {
-      if (e.key !== 'Escape' || document.querySelector('dialog[open]')) return;
-      const top = $$('.os-win').filter(w => !w.hidden).sort((a, b) => b.style.zIndex - a.style.zIndex)[0];
-      if (top) closeWin(top);
-    });
-    window.addEventListener('resize', layIcons);
-    layIcons();
-    new IntersectionObserver((es, o) => es.forEach(e => {
-      if (!e.isIntersecting) return;
-      o.disconnect();
-      layIcons();
-      if (!reduce) $$('.os-set:not([hidden]) .ic').forEach((ic, k) => ic.animate([{ opacity: 0, transform: 'translateY(14px) scale(.9)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: 120 + k * 70, easing: 'cubic-bezier(.34,1.4,.5,1)', fill: 'backwards' }));
-    }), { threshold: .3 }).observe(os);
-    const ck = $('#osclock');
-    const tick = () => { if (ck) ck.textContent = new Date().toLocaleTimeString('fr-CH', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Zurich' }); };
-    tick(); setInterval(tick, 30000);
-  }
-  /* ribbon: group names switch the desktop folder, bars open their window */
   document.addEventListener('click', e => {
     const g = e.target.closest('[data-cat-go]');
-    if (!g || !os) return;
-    setCat(g.dataset.catGo);
-    document.getElementById('parcours').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+    if (!g) return;
+    const el = document.getElementById('b-' + (g.dataset.catGo === 'rech' ? 'edu' : g.dataset.catGo));
+    if (el) el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
   });
   $$('.bar').forEach(b => b.addEventListener('click', e => {
-    const id = b.getAttribute('href').slice(1);
-    if (!os || !$(`.os-win[data-win="${id}"]`)) return;
+    const el = document.getElementById(b.getAttribute('href').slice(1));
+    if (!el) return;
     e.preventDefault();
-    document.getElementById('parcours').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
-    setTimeout(() => openWin(id), reduce ? 0 : 450);
+    el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+    flash(el.classList.contains('yl-row') ? $('.yl-card', el) : el);
   }));
+
+  /* ---------------- project window: a logo opens what I did, then the full project ---------------- */
+  const pw = $('#pwin');
+  if (pw) {
+    const cards = $$('.pw-card', pw);
+    let cur = null;
+    const showCard = (id, dir) => {
+      const c = cards.find(x => x.dataset.card === id);
+      if (!c) return;
+      if (cur && cur !== c) { $$('video', cur).forEach(v => v.pause()); cur.hidden = true; }
+      cur = c; c.hidden = false;
+      $('.ow-body', c).scrollTop = 0;
+      $$('.ow-media video', c).forEach(v => { if (!v.src && v.dataset.src) v.src = v.dataset.src; if (!reduce) v.play().catch(() => {}); });
+      if (!pw.open) { pw.showModal(); document.body.style.overflow = 'hidden'; }
+      if (!reduce) c.animate(dir ? [{ opacity: 0, transform: `translateX(${dir * 36}px)` }, { opacity: 1, transform: 'none' }]
+        : [{ opacity: 0, transform: 'translateY(26px) scale(.96)' }, { opacity: 1, transform: 'none' }],
+        { duration: dir ? 260 : 420, easing: 'cubic-bezier(.34,1.3,.5,1)' });
+    };
+    const closePw = () => {
+      if (cur) $$('video', cur).forEach(v => v.pause());
+      const done = () => { pw.close(); pw.classList.remove('closing'); document.body.style.overflow = ''; };
+      if (reduce) done(); else { pw.classList.add('closing'); setTimeout(done, 220); }
+    };
+    $$('[data-win]').forEach(b => b.addEventListener('click', () => showCard(b.dataset.win)));
+    cards.forEach(c => {
+      $('.ow-close', c).addEventListener('click', closePw);
+      $$('[data-step]', c).forEach(btn => btn.addEventListener('click', () => {
+        const d = Number(btn.dataset.step);
+        showCard(cards[(cards.indexOf(c) + d + cards.length) % cards.length].dataset.card, d);
+      }));
+    });
+    pw.addEventListener('cancel', e => { e.preventDefault(); closePw(); });
+    pw.addEventListener('click', e => { if (e.target === pw) closePw(); });
+    pw.addEventListener('keydown', e => {
+      if (!cur) return;
+      if (e.key === 'ArrowRight') $('[data-step="1"]', cur).click();
+      if (e.key === 'ArrowLeft') $('[data-step="-1"]', cur).click();
+    });
+    /* "See the project" closes the window and opens the full panel */
+    pw.addEventListener('click', e => { if (e.target.closest('[data-panel]')) { if (cur) $$('video', cur).forEach(v => v.pause()); pw.close(); document.body.style.overflow = ''; } }, true);
+  }
 
   /* lazy autoplay for muted cover loops */
   const loopIO = new IntersectionObserver(es => es.forEach(e => {

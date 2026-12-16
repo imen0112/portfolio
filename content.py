@@ -2,7 +2,7 @@
 """All the words and media of the portfolio. Each text is a (fr, en) pair."""
 
 HERO = dict(
-    place=("Lausanne, Suisse · permis B", "Lausanne, Switzerland · B permit"),
+    place=("Lausanne, Suisse · permis L", "Lausanne, Switzerland · L permit"),
     hello=("Bonjour, moi c'est Imen.", "Hi, I'm Imen."),
     title=("Je fais grandir des marques, <em>de l'idée jusqu'à la vente.</em>",
            "I grow brands, <em>from the first idea to the sale.</em>"),
@@ -11,7 +11,6 @@ HERO = dict(
 )
 
 FIGURES = [
-    ("+35 %", ("de portée mensuelle grâce à ma campagne d'influence", "monthly reach from my influencer campaign"), "ps"),
     ("4,9/6", ("moyenne du MSc HES-SO, mémoire 5,4", "HES-SO MSc average, thesis 5.4"), "hs"),
     ("3", ("langues de travail : français, anglais, arabe", "working languages: French, English, Arabic"), "bp"),
 ]
@@ -42,17 +41,14 @@ RIBBON = [
     ]),
     ("edu", [
         [("ihec", "Bachelor IHEC", 2020.7, 2023.05, "hs"), ("hes-so", "MSc HES-SO", 2023.7, 2026.7, "hs")],
-        [("almeria", ("Échange · Almería", "Exchange · Almería"), 2023.09, 2023.5, "hs")],
-    ]),
-    ("rech", [
-        [("recherche", ("Mémoire de Master", "Master's thesis"), 2026.0, 2026.62, "re")],
+        [("almeria", ("Échange · Almería", "Exchange · Almería"), 2023.09, 2023.5, "hs"), ("recherche", ("Mémoire de Master", "Master's thesis"), 2026.0, 2026.62, "re")],
     ]),
     ("pro", [
         [("beauty-pass", "Beauty-Pass", 2024.7, 2027, "bp")],
         [("petit-savoir", "Petit Savoir", 2023.6, 2027, "ps")],
-        [("le-raccordement", "Le Raccordement", 2025.0, 2027, "lr")],
+        [("le-raccordement", ("LR · stage", "LR · internship"), 2022.45, 2022.7, "lr"), ("le-raccordement", "Le Raccordement", 2025.0, 2025.95, "lr")],
         [("the-bakers", "The Bakers", 2021.83, 2022.32, "ar"), ("kiarsy", "Kiarsy", 2026.0, 2026.92, "ki")],
-        [("alpen-health", "Alpen Health", 2025.25, 2025.98, "al")],
+        [("alpen-health", "Alpen Health", 2026.0, 2026.6, "al")],
     ]),
 ]
 
@@ -81,15 +77,15 @@ YEARS = [
              cover="video:kiarsy-s26"),
     ]),
     (2025, ("Des sites pour d'autres marques", "Websites for other brands"), [
-        dict(cat="pro", id="le-raccordement", panel=True, color="lr", now=True, icon="shot-lr", since=("Mission depuis 2025", "Freelance since 2025"),
+        dict(cat="pro", id="le-raccordement", panel=True, color="lr", icon="shot-lr",
              title=("Le Raccordement", "Le Raccordement"),
-             org=("Fabricant de raccords · Sfax", "Fittings manufacturer · Sfax"), when=("Depuis 2025 · mission", "Since 2025 · freelance"),
+             org=("Fabricant de raccords · Sfax", "Fittings manufacturer · Sfax"), when=("Stage en 2022, puis mission en 2025", "Internship in 2022, then freelance in 2025"),
              text=("J'ai créé son site avec demande de devis, la plateforme qui gère et génère les devis, et le contenu de ses réseaux.",
                    "I built its website with quote requests, the platform that manages and generates the quotes, and its social media content."),
              cover="img:shot-lr"),
         dict(cat="pro", id="alpen-health", panel=True, color="al", icon="shot-alpen",
              title=("Alpen Health", "Alpen Health"),
-             org=("Conseil santé / pharma", "Health / pharma consulting"), when=("2025 · mission", "2025 · freelance"),
+             org=("Conseil santé / pharma", "Health / pharma consulting"), when=("2026 · mission", "2026 · freelance"),
              text=("J'ai créé son site, en anglais et en français : textes, design et formulaire de partenariat.",
                    "I built its website, in English and French: copy, design and a partnership form."),
              cover="img:shot-alpen"),
@@ -127,8 +123,8 @@ YEARS = [
         dict(cat="pro", id="ha", color="ar", glyph="HA",
              title=("Stage marketing", "Marketing internship"),
              org=("HA · Tunisie", "HA · Tunisia"), when=("Juil. – août 2022", "Jul – Aug 2022"),
-             text=("Analyse du merchandising en magasin et rapport de recommandations, pour mon projet de fin d'études.",
-                   "In-store merchandising analysis and a recommendations report, for my final-year project.")),
+             text=("Analyse du merchandising en magasin. J'en ai tiré mon rapport de stage, mon projet de fin d'études (PFE) de bachelor sur les pratiques de merchandising de l'enseigne, avec des recommandations. Je l'ai rédigé sous l'encadrement d'une enseignante de l'IHEC Sfax et déposé en février 2023.",
+                   "In-store merchandising analysis. It became my internship report, my bachelor's final-year project on the chain's merchandising practices, with recommendations. I wrote it under the supervision of an IHEC Sfax lecturer and submitted it in February 2023.")),
         dict(cat="pro", id="brandsroom", color="ar", icon="br-logo",
              title=("BrandsRoom · logo et réseaux sociaux", "BrandsRoom · logo and social media"),
              org=("Importateur alimentaire · Tunisie", "Food importer · Tunisia"), when=("2022", "2022"),
@@ -151,8 +147,9 @@ YEARS = [
              org="IHEC Sfax · Tunisie", when=("Sept. 2020 – janv. 2023", "Sep 2020 – Jan 2023"),
              text=("Marketing, études de marché, comportement du consommateur, communication. En parallèle, une formation certifiante en UX/UI Design à l'Orange Digital Center (févr. 2022).",
                    "Marketing, market research, consumer behaviour, communication. Alongside it, a certified UX/UI Design course at Orange Digital Center (Feb 2022)."),
-             certs=[("Orange_Digital_Center_UX_UI_2022", ("UX/UI Design · Orange Digital Center", "UX/UI Design · Orange Digital Center"))]),
-        dict(cat="asso", id="enactus", color="ar", icon="cert:Enactus_Tunisia_Attestation_2023",
+             certs=[("Diplome_Licence_Marketing_IHEC_Sfax_2023", ("Diplôme de licence · mention assez bien", "Bachelor's diploma · with merit")),
+                    ("Orange_Digital_Center_UX_UI_2022", ("UX/UI Design · Orange Digital Center", "UX/UI Design · Orange Digital Center"))]),
+        dict(cat="asso", id="enactus", color="ar", glyph="E",
              title=("Enactus · Gestion de projet", "Enactus · Project management"),
              org="Enactus IHEC Sfax", when=("Oct. 2020 – sept. 2022", "Oct 2020 – Sep 2022"),
              text=("Un projet d'entrepreneuriat social contre le manque de fourrage pour les éleveurs, porté jusqu'en <b>demi-finale nationale</b>. Prix <b>Member of the Year</b>.",
@@ -160,7 +157,7 @@ YEARS = [
              certs=[("Enactus_Tunisia_Attestation_2023", ("Attestation Enactus Tunisia", "Enactus Tunisia certificate")),
                     ("Enactus_IHEC_Sfax_Attestation_activite", ("Attestation d'activité", "Activity certificate"))],
              link=("https://www.facebook.com/photo.php?fbid=1936977246461854&amp;set=pb.100063840961016.-2207520000&amp;type=3", ("Voir la publication", "See the post"))),
-        dict(cat="asso", id="smart", color="ar", icon="cert:Leo_Mediterranee_Alpha_Remerciement",
+        dict(cat="asso", id="smart", color="ar", glyph="S",
              title=("Leo Club · Head of Action « SMART Class »", "Leo Club · Head of Action “SMART Class”"),
              org="Leo Club Sfax Méditerranée", when=("Sept. 2020", "Sep 2020"),
              text=("J'ai mené le lancement de la première « SMART Class » en Tunisie, une salle de classe équipée pour une école. Prix <b>Action of the Year</b> à la Leos Convention.",
@@ -169,7 +166,7 @@ YEARS = [
              link=("https://www.facebook.com/media/set/?set=a.1179291902261828&amp;type=3", ("Voir l'album", "See the album"))),
     ]),
     (2018, ("Les premiers projets associatifs", "First volunteer projects"), [
-        dict(cat="asso", id="leo", color="ar", icon="cert:Leo_Club_Sfax_Mediterranee_Affiliation_2018",
+        dict(cat="asso", id="leo", color="ar", glyph="Leo",
              title=("Membre du Leo Club", "Leo Club member"),
              org=("Leo Club Sfax Méditerranée · Lions Clubs International", "Leo Club Sfax Méditerranée · Lions Clubs International"),
              when=("2018 – 2020", "2018 – 2020"),
@@ -179,7 +176,7 @@ YEARS = [
                     ("Leo_Club_Sfax_Mediterranee_Alpha_Affiliation_2019", ("Affiliation 2019", "Membership 2019"))]),
     ]),
     (2017, ("Là où tout commence", "Where it all starts"), [
-        dict(cat="asso", id="acts", color="ar", icon="cert:ACTS_Lettre_de_remerciement_2017",
+        dict(cat="asso", id="acts", color="ar", glyph="ACTS",
              title=("ACTS · don de matériel nautique", "ACTS · sailing equipment donation"),
              org=("Association des Compétences Tunisiennes en Suisse", "Association of Tunisian Professionals in Switzerland"),
              when="2017",
@@ -194,7 +191,7 @@ YEARS = [
 # ---------------------------------------------------------------------------
 PANELS = {
 "petit-savoir": dict(
-    color="ps", logo="img:ps-logo",
+    color="ps", logo="img:ps-wordmark",
     title="Petit Savoir", role=("Co-fondatrice", "Co-founder"), when=("Depuis août 2023", "Since August 2023"),
     site=("https://www.petitsavoir.com", "petitsavoir.com"),
     intro=("Petit Savoir vend des coffrets puzzle illustrés qui font découvrir aux enfants les monuments de la Tunisie : El Jem, Dougga, la Grande Mosquée de Kairouan. Chaque coffret raconte une petite histoire, avec deux personnages qui voyagent d'un monument à l'autre. Nous sommes deux à porter la marque ; je m'occupe de tout ce qui la fait connaître et vendre.",
@@ -211,6 +208,10 @@ PANELS = {
          ("Trois coffrets, un par monument : El Jem, la Grande Mosquée de Kairouan et Dougga. Chacun reprend son monument sur les côtés et s'ouvre sur le puzzle, un sac en coton et une carte de l'histoire. Le calendrier « Petits gestes, grandes valeurs » propose un geste par jour pendant le Ramadan.",
           "Three boxes, one per monument: El Jem, the Great Mosque of Kairouan and Dougga. Each carries its monument around the sides and opens onto the puzzle, a cotton bag and a story card. The “Small gestures, big values” calendar suggests one gesture a day during Ramadan."),
          "prod:psp-eljem-ferme,psp-gmo-ouvert,psp-dougga-contenu|prod2:psp-cal-ouvert,psp-cal-face"),
+        (("Le site web", "The website"),
+         ("J'ai créé le site petitsavoir.com, en français et en anglais : la présentation des coffrets, l'histoire de la marque, et pour chaque visiteur le bon endroit où acheter : Fait Mains en Tunisie, Asllema à l'international, ou l'une de nos boutiques partenaires.",
+          "I built petitsavoir.com, in French and English: the boxes, the brand's story, and for every visitor the right place to buy: Fait Mains in Tunisia, Asllema abroad, or one of our partner shops."),
+         "img-wide:ps-site-home|img-wide:ps-site-partenaires"),
         (("Le contenu et la campagne d'influence", "Content and the influencer campaign"),
          ("Je photographie et filme nos produits, je monte les vidéos dans Premiere Pro et j'anime nos personnages avec l'IA. J'ai mené une campagne Instagram de l'idée au bilan : choix des créatrices selon leur audience, envoi des coffrets, puis suivi de la portée et de l'engagement.",
           "I photograph and film our products, edit the videos in Premiere Pro and animate our characters with AI. I ran an Instagram campaign from idea to results: choosing creators by audience, sending the boxes, then tracking reach and engagement."),
@@ -255,9 +256,9 @@ PANELS = {
     tools=["WordPress", "Rank Math", "Canva", "Premiere Pro", "Excel", "Google Drive", "Claude"],
 ),
 "le-raccordement": dict(
-    color="lr", logo=None, hero="lr-drone",
+    color="lr", logo="img:lr-logo", logo_wide=True, hero="lr-drone",
     title="Le Raccordement", role=("Site web, plateforme de devis & contenu", "Website, quote platform & content"),
-    when=("Depuis 2025 · mission", "Since 2025 · freelance"),
+    when=("Stage en 2022, puis mission en 2025", "Internship in 2022, then freelance in 2025"),
     site=("https://www.leraccordement.com", "leraccordement.com"),
     intro=("Pour ce fabricant de raccords à souder installé à Sfax, j'ai créé le site, la plateforme qui gère les devis, et le contenu de ses réseaux sociaux.",
            "For this butt-weld fittings manufacturer based in Sfax, I built the website, the platform that manages its quotes, and its social media content."),
@@ -266,7 +267,7 @@ PANELS = {
         (("Le site", "The website"),
          ("Un site bilingue construit autour du catalogue : chaque pièce a sa fiche technique, l'acheteur filtre, choisit ses pièces et ses quantités, puis envoie sa demande de devis. Il s'adapte au téléphone comme à l'ordinateur.",
           "A bilingual website built around the catalogue: every part has its data sheet, and buyers filter, pick parts and quantities, then send their quote request. It works on phone and desktop alike."),
-         "img-wide:shot-lr|videos:lr-devis"),
+         "img-wide:shot-lr|videos:lr-site"),
         (("La plateforme de gestion des devis", "The quote management platform"),
          ("J'ai aussi créé la plateforme interne qui relie le site aux devis. Dès qu'un client envoie sa demande, elle apparaît sur la plateforme ; les prix sont déjà calculés et le devis est généré automatiquement. L'équipe suit ensuite chaque demande jusqu'à la commande.",
           "I also built the internal platform that links the website to the quotes. As soon as a customer sends a request, it pops up on the platform; prices are already calculated and the quote is generated automatically. The team then follows each request through to the order."),
@@ -278,14 +279,14 @@ PANELS = {
         (("Le contenu", "The content"),
          ("Un calendrier éditorial sur un an, des carrousels techniques pour Facebook et LinkedIn, et des vidéos tournées à l'atelier.",
           "A year-long content calendar, technical carousels for Facebook and LinkedIn, and videos shot in the workshop."),
-         "videos:lr-motion,lr-atelier|imgs-s:lrp-01,lrp-05,lrp-08,lrp-09"),
+         "videos:lr-devis|imgs-s:lrs-16,lrs-14,lrs-15,lrs-17"),
     ],
     tools=["Search Console", "LinkedIn", "Premiere Pro", "Canva", "Illustrator"],
 ),
 "alpen-health": dict(
     color="al", logo="svg:alpen",
     title="Alpen Health", role=("Site web", "Website"),
-    when=("2025 · mission", "2025 · freelance"),
+    when=("2026 · mission", "2026 · freelance"),
     site=("https://www.alpen-health.com", "alpen-health.com"),
     intro=("J'ai créé le site d'Alpen Health, un cabinet qui accompagne les laboratoires pharmaceutiques au Maghreb.",
            "I built the website of Alpen Health, a firm helping pharmaceutical labs in North Africa."),
@@ -299,7 +300,7 @@ PANELS = {
     tools=[],
 ),
 "kiarsy": dict(
-    color="ki", logo=None,
+    color="ki", logo="img:kiarsy-logo",
     title="Kiarsy", role=("Création de contenu", "Content creation"), when=("2026 · mission", "2026 · freelance"), site=None,
     intro=("Avec l'équipe Kiarsy, j'ai réalisé le film de campagne de la saison 26 et des reels pour les programmes d'accélération Flat6Labs et The Dot.",
            "With the Kiarsy team, I made the Season 26 campaign film and reels for the Flat6Labs and The Dot accelerator programmes."),
@@ -313,7 +314,7 @@ PANELS = {
     tools=["Premiere Pro", "After Effects", "ElevenLabs"],
 ),
 "the-bakers": dict(
-    color="ar", logo=None,
+    color="ar", logo="img:bakers-logo",
     title="The Bakers", role=("Customer Relationship & Social Media Manager", "Customer Relationship & Social Media Manager"),
     when=("Nov. 2021 – avr. 2022 · AEA Distribution, Tunisie", "Nov 2021 – Apr 2022 · AEA Distribution, Tunisia"), site=None,
     intro=("J'ai lancé sur les réseaux sociaux les biscuits The Bakers (Huligan, Krambals), distribués en Tunisie par AEA, et aidé les magasins à les vendre.",
@@ -442,3 +443,34 @@ FLOWS = {
         (("Devis généré", "Quote generated"), ("Le devis est généré automatiquement, puis suivi jusqu'à la commande.", "The quote is generated automatically, then tracked to the order.")),
     ],
 }
+
+# Logos shown on the professional project tiles
+LOGOS = {
+    "beauty-pass": "svg:beautypass", "petit-savoir": "img:ps-wordmark", "le-raccordement": "img:lr-logo",
+    "alpen-health": "svg:alpen", "kiarsy": "img:kiarsy-logo", "the-bakers": "img:bakers-logo",
+    "brandsroom": "img:br-logo",
+    "hes-so": "img:hesso-logo", "recherche": "img:hesso-logo",
+    "ihec": "img:logo-ihec", "almeria": "img:logo-ual",
+    "enactus": "img:logo-enactus", "leo": "img:logo-leo", "smart": "img:logo-leo-alpha", "acts": "img:logo-acts",
+}
+
+# Brand colours used when a project tile is hovered (background, text)
+BRAND = {
+    "petit-savoir": ("#f2d489", "#2b1d05"), "beauty-pass": ("#e86aa6", "#fff"), "le-raccordement": ("#7dbb42", "#fff"),
+    "alpen-health": ("#1e3a5f", "#fff"), "kiarsy": ("#e6d8bf", "#2c2418"), "the-bakers": ("#e4471f", "#fff"),
+    "brandsroom": ("#7fd3dc", "#10282b"), "bovine": ("#8a3b22", "#fff"), "ha": ("#c0603a", "#fff"),
+}
+
+# All certificates, shown together at the bottom of the page (watermarked images only)
+CERT_ALL = [
+    ("Diplome_Licence_Marketing_IHEC_Sfax_2023", ("Licence en sciences de gestion, Marketing", "Bachelor in Management, Marketing"), "IHEC Sfax · 2023"),
+    ("Dataiku_ML_Practitioner_2023", ("Dataiku ML Practitioner", "Dataiku ML Practitioner"), "Dataiku · 2023"),
+    ("Dataiku_Core_Designer_2023", ("Dataiku Core Designer", "Dataiku Core Designer"), "Dataiku · 2023"),
+    ("Enactus_Tunisia_Attestation_2023", ("Attestation Enactus Tunisia", "Enactus Tunisia certificate"), "Enactus · 2023"),
+    ("Orange_Digital_Center_UX_UI_2022", ("UX/UI Design", "UX/UI Design"), "Orange Digital Center · 2022"),
+    ("Enactus_IHEC_Sfax_Attestation_activite", ("Attestation d'activité Enactus", "Enactus activity certificate"), "Enactus IHEC Sfax"),
+    ("Leo_Club_Sfax_Mediterranee_Alpha_Affiliation_2019", ("Affiliation Leo Club Alpha", "Leo Club Alpha membership"), "Leo Club · 2019"),
+    ("Leo_Mediterranee_Alpha_Remerciement", ("Certificat de remerciement", "Certificate of appreciation"), "Leo Club Méditerranée Alpha"),
+    ("Leo_Club_Sfax_Mediterranee_Affiliation_2018", ("Affiliation Leo Club", "Leo Club membership"), "Leo Club · 2018"),
+    ("ACTS_Lettre_de_remerciement_2017", ("Lettre de remerciement", "Letter of thanks"), "ACTS · 2017"),
+]
