@@ -562,6 +562,7 @@ if(w!==here){{localStorage.setItem(k,w);location.replace(new URL(w==="en"?"en/":
     </div>
     <p class="hello">{t(HERO["hello"])}</p>
     <h1>{t(HERO["title"])}</h1>
+    <p class="lede">{t(("J'aime tester, essayer, recommencer. Les nouvelles technologies me passionnent, surtout quand je vois comment elles peuvent faire avancer un business.", "I love testing things, trying, starting over. New technology fascinates me, especially when I can see how it moves a business forward."))}</p>
     <nav class="nav" aria-label="Sections">
       <a href="#parcours" data-sec="parcours"><span class="n">01</span>{t(("Parcours & projets", "Journey & projects"))}</a>
       <a href="#savoir-faire" data-sec="savoir-faire"><span class="n">02</span>{t(("Ce que j'apporte", "What I bring"))}</a>
