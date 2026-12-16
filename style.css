@@ -318,7 +318,7 @@ dialog::backdrop{background:rgba(25,23,20,.42);backdrop-filter:blur(6px);-webkit
 
 .flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .flow li{position:relative;background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px 16px 18px}
-.flow li span{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--c);color:#fff;font-weight:700;font-size:.85rem;margin-bottom:10px}
+.flow li .n{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--c);color:#fff;font-weight:700;font-size:.85rem;margin-bottom:10px}
 .flow li b{display:block;font-size:.98rem}
 .flow li p{font-size:.84rem;color:var(--ink-2);margin-top:4px}
 .flow li:not(:last-child)::after{content:"";position:absolute;right:-9px;top:30px;width:8px;height:2px;background:var(--c)}

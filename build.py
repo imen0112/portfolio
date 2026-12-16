@@ -102,7 +102,7 @@ def media(spec):
                 (("Mise en ligne", "Go live"), ("Fiche SEO, carrousel, base et dossier, en parallèle.", "SEO listing, carousel, database and file, in parallel.")),
             ]
             out.append('<ol class="flow">' + "".join(
-                f'<li><span>{i + 1}</span><b>{t(a)}</b><p>{t(b)}</p></li>' for i, (a, b) in enumerate(steps)) + "</ol>")
+                f'<li><span class="n">{i + 1}</span><b>{t(a)}</b><p>{t(b)}</p></li>' for i, (a, b) in enumerate(steps)) + "</ol>")
         elif kind == "scen":
             out.append('''<div class="matrix">
   <span class="mx-y">''' + t(("Environnement réglementaire", "Regulatory environment")) + '''</span>
