@@ -54,11 +54,34 @@
   const rbs = $('.rb-scroll');
   if (rbs && rbs.scrollWidth > rbs.clientWidth) rbs.scrollLeft = rbs.scrollWidth;
 
+  /* journey filters: all / pro / edu / rech / asso (chips and ribbon group names) */
+  const glance = $('.glance');
+  const chips = $$('.filters [data-filter]');
+  const setFilter = f => {
+    chips.forEach(c => c.classList.toggle('on', c.dataset.filter === f));
+    $$('.journey [data-cat]').forEach(el => el.classList.toggle('hid', f !== 'all' && el.dataset.cat !== f));
+    years.forEach(y => y.classList.toggle('empty', !$$('[data-cat]', y).some(el => !el.classList.contains('hid'))));
+    if (glance) {
+      if (f === 'all') glance.removeAttribute('data-f'); else glance.dataset.f = f;
+      $$('.lane', glance).forEach(l => l.toggleAttribute('data-on', l.dataset.cat === f));
+    }
+    $$('.journey .rv').forEach(el => el.classList.add('in'));
+    onScroll();
+  };
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-filter]');
+    if (!b) return;
+    const f = b.closest('.lane') && glance && glance.dataset.f === b.dataset.filter ? 'all' : b.dataset.filter;
+    setFilter(f);
+    if (b.closest('.lane')) document.getElementById('parcours').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+  });
+
   /* ribbon bars glide to their step and flash it */
   $$('.bar').forEach(b => b.addEventListener('click', e => {
     const el = document.getElementById(b.getAttribute('href').slice(1));
     if (!el) return;
     e.preventDefault();
+    if (el.classList.contains('hid')) setFilter('all');
     el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
     el.animate([{ boxShadow: '0 0 0 0 rgba(255,90,54,.0)' }, { boxShadow: '0 0 0 6px rgba(255,90,54,.35)' }, { boxShadow: '0 0 0 0 rgba(255,90,54,0)' }],
       { duration: 1400, delay: 450, easing: 'ease-out' });

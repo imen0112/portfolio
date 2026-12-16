@@ -4,8 +4,16 @@ stubs so every old URL (sent in applications) still lands on the right place."""
 import hashlib
 from pathlib import Path
 
-from content import (HERO, FIGURES, RIBBON, RIBBON_START, RIBBON_END, YEARS, KIND, PANELS,
-                     VIDEO_CAPTIONS, SCENARIOS, SKILLS, TOOLS, LANGS)
+from content import (HERO, FIGURES, RIBBON, RIBBON_START, RIBBON_END, YEARS, CATS, CAT, PANELS,
+                     VIDEO_CAPTIONS, SCENARIOS, SKILLS, TOOLS, LANGS, CERTS, FLOWS)
+
+PROD_CAPTIONS = {
+    "psp-eljem-ferme": ("El Jem · coffret fermé", "El Jem · closed box"),
+    "psp-gmo-ouvert": ("Grande Mosquée · coffret ouvert", "Great Mosque · open box"),
+    "psp-dougga-contenu": ("Dougga · coffret et son contenu", "Dougga · box and contents"),
+    "psp-cal-ouvert": ("Calendrier ouvert · 30 jours", "Calendar open · 30 days"),
+    "psp-cal-face": ("Calendrier « Petits gestes, grandes valeurs »", "“Small gestures, big values” calendar"),
+}
 
 ROOT = Path(__file__).parent
 SITE = "https://imenketata.ch/"
@@ -94,13 +102,16 @@ def media(spec):
   <button class="bb bb-pat" type="button" data-full="assets/img/ps-pattern.webp"><small>{t(("Motif intérieur", "Inner pattern"))}</small></button>
   <button class="bb bb-photo" type="button" data-full="assets/img/ps-shot-cal.webp">{img("ps-shot-cal", "Calendrier Petit Savoir")}</button>
 </div>''')
+        elif kind in ("prod", "prod2"):
+            out.append(f'<div class="prods {kind}">' + "".join(
+                f'<figure>{zoom(n)}<figcaption>{t(PROD_CAPTIONS.get(n, ("", "")))}</figcaption></figure>' for n in names) + "</div>")
+        elif kind == "certs":
+            out.append(certs_html(CERTS[names[0]]))
+        elif kind == "goto":
+            nxt = names[0]
+            out.append(f'<button class="goto" type="button" data-panel="{nxt}" style="--n:var(--{PANELS[nxt]["color"]})"><span>{t(("Ouvrir le mémoire", "Open the thesis"))}</span>{ARROW}</button>')
         elif kind == "flow":
-            steps = [
-                (("Prospection", "Prospecting"), ("Instituts repérés par canton, puis qualifiés.", "Salons found canton by canton, then qualified.")),
-                (("Premier contact", "First contact"), ("E-mails personnalisés et relances suivies.", "Personalised e-mails and tracked follow-ups.")),
-                (("Signature", "Signing"), ("Les infos du partenaire saisies une seule fois.", "Partner details entered once.")),
-                (("Mise en ligne", "Go live"), ("Fiche SEO, carrousel, base et dossier, en parallèle.", "SEO listing, carousel, database and file, in parallel.")),
-            ]
+            steps = FLOWS[names[0]]
             out.append('<ol class="flow">' + "".join(
                 f'<li><span class="n">{i + 1}</span><b>{t(a)}</b><p>{t(b)}</p></li>' for i, (a, b) in enumerate(steps)) + "</ol>")
         elif kind == "scen":
@@ -117,20 +128,23 @@ def media(spec):
 def ribbon():
     span = RIBBON_END - RIBBON_START
     years = "".join(f"<span>{y}</span>" for y in range(RIBBON_START, RIBBON_END))
-    lanes = []
-    for label, bars in RIBBON:
-        bs = []
-        for target, name, a, b, color in bars:
-            left = (a - RIBBON_START) / span * 100
-            width = (b - a) / span * 100
-            now = " now" if b >= RIBBON_END else ""
-            bs.append(f'<a class="bar{now}" href="#{target}" style="--l:{left:.2f}%;--w:{width:.2f}%;--c:var(--{color})" title="{name}"><span>{name}</span></a>')
-        lanes.append(f'<div class="lane"><span class="lane-n">{t(label)}</span><div class="lane-t">{"".join(bs)}</div></div>')
-    today = (2026.96 - RIBBON_START) / span * 100
+    groups = []
+    for cat, rows in RIBBON:
+        rs = []
+        for row in rows:
+            bs = []
+            for k, (target, name, a, b, color) in enumerate(row):
+                left = (a - RIBBON_START) / span * 100
+                width = (b - a) / span * 100
+                side = " right" if (k == len(row) - 1 and b < 2025) else ""
+                cls = "bar" + (" now" if b >= RIBBON_END else "") + (" out" + side if b - a < 1 else "")
+                bs.append(f'<a class="{cls}" href="#{target}" style="--l:{left:.2f}%;--w:{width:.2f}%;--c:var(--{color})" title="{plain(name)}"><span>{t(name)}</span></a>')
+            rs.append(f'<div class="lane-t">{"".join(bs)}</div>')
+        groups.append(f'<div class="lane" data-cat="{cat}"><button class="lane-n" type="button" data-filter="{cat}">{t(CAT[cat])}</button><div class="lane-rows">{"".join(rs)}</div></div>')
     return f'''<div class="ribbon">
-  <div class="rb-scroll"><div class="rb-in" style="--today:{today:.2f}%">
+  <div class="rb-scroll"><div class="rb-in">
     <div class="rb-years"><span class="lane-n"></span><div>{years}</div></div>
-    {"".join(lanes)}
+    {"".join(groups)}
   </div></div>
 </div>'''
 
@@ -145,6 +159,8 @@ def cover(p):
     if c.startswith("video:"):
         n = c[6:]
         return f'<div class="cv-vid"><video muted loop playsinline preload="none" poster="assets/video/{n}.jpg" data-src="assets/video/{n}.mp4"></video></div>'
+    if c == "hesso":
+        return f'<div class="cv-logo">{img("hesso-logo", "HES-SO")}<div class="cv-mini">{img("mm-logo")}{img("mm-coffee")}<img src="assets/certificats/Dataiku_ML_Practitioner_2023.webp" alt="" loading="lazy"></div></div>'
     if c == "scen":
         return '<div class="cv-scen">' + "".join(f'<img src="assets/scenarios/{s}.svg" alt="" loading="lazy">' for s, *_ in SCENARIOS) + "</div>"
     return ""
@@ -159,12 +175,12 @@ def certs_html(certs):
 
 
 def entry(e):
-    k = e["kind"]
+    cat = e["cat"]
     when = t(e["when"])
-    tag = f'<span class="tag t-{k}">{t(KIND[k])}</span>'
-    if k == "project":
+    tag = f'<span class="tag t-{cat}">{t(CAT[cat])}</span>'
+    if e.get("panel"):
         big = " big" if e.get("big") else ""
-        return f'''<article class="pj{big} rv" id="{e["id"]}" style="--c:var(--{e["color"]});--cs:var(--{e["color"]}-soft)">
+        return f'''<article class="pj{big} rv" id="{e["id"]}" data-cat="{cat}" style="--c:var(--{e["color"]});--cs:var(--{e["color"]}-soft)">
   <button class="pj-hit" type="button" data-panel="{e["id"]}"><span class="sr">{plain(e["title"])}</span></button>
   <div class="pj-media">{cover(e)}</div>
   <div class="pj-body">
@@ -172,7 +188,7 @@ def entry(e):
     <h3>{t(e["title"])}</h3>
     <p class="org">{t(e["org"])}</p>
     <p class="txt">{t(e["text"])}</p>
-    <span class="pj-cta">{t(("Voir le projet", "See the project"))} {ARROW}</span>
+    <span class="pj-cta">{t(("Voir le détail", "See the details"))} {ARROW}</span>
   </div>
 </article>'''
     extra = ""
@@ -183,13 +199,19 @@ def entry(e):
     if e.get("link"):
         href, label = e["link"]
         extra += f'<a class="ext" href="{href}" target="_blank" rel="noopener">{t(label)} ↗</a>'
-    return f'''<article class="it t-{k} rv" id="{e["id"]}">
+    return f'''<article class="it rv" id="{e["id"]}" data-cat="{cat}">
   <p class="meta">{tag}<span>{when}</span></p>
   <h3>{t(e["title"])}</h3>
   <p class="org">{t(e["org"])}</p>
   <p class="txt">{t(e["text"])}</p>
   {extra}
 </article>'''
+
+
+def filters():
+    chips = [f'<button type="button" class="on" data-filter="all">{t(("Tout", "All"))}</button>']
+    chips += [f'<button type="button" data-filter="{c}"><i class="d-{c}"></i>{t(l)}</button>' for c, l in CATS]
+    return f'<div class="filters" role="toolbar" aria-label="Filtrer / Filter">{"".join(chips)}</div>'
 
 
 def timeline():
@@ -207,19 +229,21 @@ def panel(pid, p):
     if (p.get("logo") or "").startswith("svg:"):
         logo = f'<span class="pn-logo">{svg_logo(p["logo"][4:])}</span>'
     elif (p.get("logo") or "").startswith("img:"):
-        logo = f'<span class="pn-logo">{img(p["logo"][4:])}</span>'
+        logo = f'<span class="pn-logo{" wide" if p.get("logo_wide") else ""}">{img(p["logo"][4:])}</span>'
     site = f'<a class="pn-site" href="{p["site"][0]}" target="_blank" rel="noopener">{p["site"][1]} ↗</a>' if p.get("site") else ""
     links = "".join(f'<a class="pn-site alt" href="{h}" target="_blank" rel="noopener">{t(l)} ↗</a>' for h, l in p.get("links", []))
     hero = ""
     if p.get("hero"):
         hero = f'<div class="pn-hero"><video muted loop playsinline preload="none" poster="assets/video/{p["hero"]}.jpg" data-src="assets/video/{p["hero"]}.mp4"></video></div>'
     facts = "".join(f'<div><b>{n}</b><span>{t(d)}</span></div>' for n, d in p["facts"])
-    blocks = "".join(f'''<section class="pn-b">
-  <h3><span class="n">{i + 1:02d}</span>{t(h)}</h3>
-  <p>{t(txt)}</p>
-  {media(m)}
-</section>''' for i, (h, txt, m) in enumerate(p["blocks"]))
+    facts = f'<div class="pn-facts">{facts}</div>' if facts else ""
+    blocks = "".join(f'''<section class="pn-b{" feature" if b[3:] else ""}">
+  <h3><span class="n">{i + 1:02d}</span>{t(b[0])}</h3>
+  <p>{t(b[1])}</p>
+  {media(b[2])}
+</section>''' for i, b in enumerate(p["blocks"]))
     tools = "".join(f"<li>{x}</li>" for x in p["tools"])
+    tools = f'<div class="pn-tools"><small>{t(("Outils utilisés", "Tools used"))}</small><ul class="chips">{tools}</ul></div>' if tools else "<div></div>"
     ids = list(PANELS)
     nxt = ids[(ids.index(pid) + 1) % len(ids)]
     return f'''<dialog class="panel" id="p-{pid}" style="--c:var(--{p["color"]});--cs:var(--{p["color"]}-soft)" aria-labelledby="pt-{pid}">
@@ -234,11 +258,11 @@ def panel(pid, p):
       <div class="pn-row">{site}{links}</div>
     </header>
     {hero}
-    <div class="pn-facts">{facts}</div>
+    {facts}
     {blocks}
     <footer class="pn-foot">
-      <div class="pn-tools"><small>{t(("Outils utilisés", "Tools used"))}</small><ul class="chips">{tools}</ul></div>
-      <button class="pn-next" type="button" data-panel="{nxt}" style="--n:var(--{PANELS[nxt]["color"]})"><small>{t(("Projet suivant", "Next project"))}</small><b>{t(PANELS[nxt]["title"])}</b>{ARROW}</button>
+      {tools}
+      <button class="pn-next" type="button" data-panel="{nxt}" style="--n:var(--{PANELS[nxt]["color"]})"><small>{t(("Suivant", "Next"))}</small><b>{t(PANELS[nxt]["title"])}</b>{ARROW}</button>
     </footer>
   </div>
 </dialog>'''
@@ -309,7 +333,7 @@ def page(lang):
       <a href="#contact" data-sec="contact"><span class="n">03</span>Contact</a>
     </nav>
     <div class="side-proj">
-      <small>{t(("Projets", "Projects"))}</small>
+      <small>{t(("En détail", "In detail"))}</small>
       <ul>{proj_nav}</ul>
     </div>
     <div class="side-cta">
@@ -331,6 +355,7 @@ def page(lang):
 
   <section class="journey" id="parcours">
     <h2 class="sr">{t(("Parcours et projets", "Journey and projects"))}</h2>
+    {filters()}
     {timeline()}
   </section>
 
@@ -360,7 +385,7 @@ def page(lang):
   <a href="#savoir-faire" data-sec="savoir-faire"><svg viewBox="0 0 24 24"><path d="M12 3.5l2.5 5.3 5.8.7-4.3 4 1.1 5.7L12 16.4l-5.1 2.8 1.1-5.7-4.3-4 5.8-.7z"/></svg><span>{t(("Atouts", "Skills"))}</span></a>
   <a href="#contact" data-sec="contact"><svg viewBox="0 0 24 24"><path d="M3.5 6.5h17v11h-17zM3.5 7l8.5 6 8.5-6"/></svg><span>Contact</span></a>
 </nav>
-<dialog class="sheet" id="sheet" aria-label="Projets"><div class="sheet-in"><div class="sheet-h"><b>{t(("Mes projets", "My projects"))}</b><button type="button" data-close aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><ul>{proj_nav}</ul></div></dialog>
+<dialog class="sheet" id="sheet" aria-label="Projets"><div class="sheet-in"><div class="sheet-h"><b>{t(("En détail", "In detail"))}</b><button type="button" data-close aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><ul>{proj_nav}</ul></div></dialog>
 
 {"".join(panel(pid, p) for pid, p in PANELS.items())}
 
@@ -377,7 +402,7 @@ REDIRECTS = {
     "petit-savoir": "#petit-savoir", "beauty-pass": "#beauty-pass", "le-raccordement": "#le-raccordement",
     "alpen-health": "#alpen-health", "kiarsy": "#kiarsy", "recherche": "#recherche",
     "archives": "#the-bakers", "parcours": "#parcours", "outils": "#savoir-faire",
-    "engagement": "#enactus", "contact": "#contact",
+    "engagement": "#enactus", "hes-so": "#hes-so", "contact": "#contact",
 }
 
 
