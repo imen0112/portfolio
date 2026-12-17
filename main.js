@@ -234,7 +234,7 @@
   const showLb = () => {
     const b = group[idx];
     lbImg.src = b.dataset.full;
-    lbImg.alt = ($('img', b) || {}).alt || '';
+    lbImg.alt = (b.querySelector && b.querySelector('img') || {}).alt || '';
     if (b.dataset.pdf) { lbPdf.href = b.dataset.pdf; lbPdf.textContent = fr ? 'Ouvrir le PDF ↗' : 'Open the PDF ↗'; lbPdf.hidden = false; } else lbPdf.hidden = true;
     lb.classList.toggle('single', group.length < 2);
   };
@@ -243,7 +243,10 @@
     if (!b || b.closest('.lb')) return;
     e.preventDefault();
     const box = b.closest('.gal,.mini,.certs,.brandboard,.shot,.pn-b') || b.parentElement;
-    group = $$('[data-full]', box); idx = Math.max(0, group.indexOf(b));
+    if (b.dataset.pages) {
+      group = [b.dataset.full, ...b.dataset.pages.split(',')].map(src => ({ dataset: { full: src }, querySelector: () => null }));
+      idx = 0;
+    } else { group = $$('[data-full]', box); idx = Math.max(0, group.indexOf(b)); }
     showLb();
     lb.showModal();
   });

@@ -168,10 +168,16 @@ def cover(p):
     return ""
 
 
+def pages_attr(fid):
+    import os
+    ps = [f"assets/certificats/{fid}_p{n}.webp" for n in range(2, 10) if os.path.exists(f"assets/certificats/{fid}_p{n}.webp")]
+    return f' data-pages="{",".join(ps)}"' if ps else ""
+
+
 def certs_html(certs):
     out = []
     for fid, label in certs:
-        out.append(f'''<button class="cert" type="button" data-full="assets/certificats/{fid}.webp">
+        out.append(f'''<button class="cert" type="button" data-full="assets/certificats/{fid}.webp"{pages_attr(fid)}>
   <img src="assets/certificats/{fid}.webp" alt="" loading="lazy"><span>{t(label)}</span></button>''')
     return '<div class="certs">' + "".join(out) + "</div>"
 
@@ -179,7 +185,7 @@ def certs_html(certs):
 def cert_gallery():
     out = []
     for fid, label, src in CERT_ALL:
-        out.append(f'''<button class="cert cg-i rv" type="button" data-full="assets/certificats/{fid}.webp"><img src="assets/certificats/{fid}.webp" alt="" loading="lazy"><span>{t(label)}<small>{src}</small></span></button>''')
+        out.append(f'''<button class="cert cg-i rv" type="button" data-full="assets/certificats/{fid}.webp"{pages_attr(fid)}><img src="assets/certificats/{fid}.webp" alt="" loading="lazy"><span>{t(label)}<small>{src}</small></span></button>''')
     return "".join(out)
 
 
