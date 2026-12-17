@@ -880,3 +880,10 @@ button.pc:hover .pc-go .ar{transform:translateX(4px)}
 .me:hover .ik{transform:rotate(-8deg) scale(1.06)}
 @media (max-width:640px){.me .ik{width:34px;height:34px}}
 .me img.ik{border-radius:0;box-shadow:none;object-fit:contain;background:none}
+.is-ik{width:64px;height:64px;opacity:0;transform:translateY(14px) rotate(-10deg) scale(.8);animation:ikIn .7s cubic-bezier(.2,.9,.3,1.3) .1s forwards,isNameOut .3s ease-in 1.5s forwards}
+@keyframes ikIn{to{opacity:1;transform:none}}
+@media (max-width:640px){.is-ik{width:52px;height:52px}}
+.foot-id{display:inline-flex;align-items:center;gap:10px}
+.foot-ik{width:26px;height:26px}
+.is-ik{width:84px;height:84px;margin-bottom:6px}
+@media (max-width:640px){.is-ik{width:64px;height:64px}}

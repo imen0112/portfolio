@@ -552,7 +552,7 @@ if(w!==here){{localStorage.setItem(k,w);location.replace(new URL(w==="en"?"en/":
 <script>(function(d){{d.classList.add("js");try{{if(!sessionStorage.getItem("ik-intro")&&!matchMedia("(prefers-reduced-motion:reduce)").matches&&!location.hash){{d.classList.add("intro");sessionStorage.setItem("ik-intro","1")}}}}catch(e){{}}}})(document.documentElement)</script>
 </head>
 <body>
-<div class="intro-screen" aria-hidden="true"><p class="is-name">{letters}</p><p class="is-sub">{t(("Marketing · contenu · développement commercial", "Marketing · content · business development"))}</p><div class="is-cur"><i style="--c:#f2c14e"></i><i style="--c:#f0895e"></i><i style="--c:#e86aa6"></i><i style="--c:#9b3f7a"></i><i style="--c:#2b2250"></i></div></div>
+<div class="intro-screen" aria-hidden="true"><img class="is-ik" src="assets/logo/ik-mark.svg" alt="" width="64" height="64"><p class="is-name">{letters}</p><p class="is-sub">{t(("Marketing · contenu · développement commercial", "Marketing · content · business development"))}</p><div class="is-cur"><i style="--c:#f2c14e"></i><i style="--c:#f0895e"></i><i style="--c:#e86aa6"></i><i style="--c:#9b3f7a"></i><i style="--c:#2b2250"></i></div></div>
 <a class="skip" href="#parcours">{t(("Aller au contenu", "Skip to content"))}</a>
 
 <div class="shell">
@@ -616,7 +616,7 @@ if(w!==here){{localStorage.setItem(k,w);location.replace(new URL(w==="en"?"en/":
       <a href="{LINKEDIN}" target="_blank" rel="noopener"><small>LinkedIn</small><span>/in/imen-ketata-0112</span>{ARROW}</a>
       <div class="cvw ct-cv"><button class="cv-btn" type="button" aria-haspopup="true" aria-expanded="false"><small>CV</small><span>{t(("Télécharger le CV", "Download the CV"))}</span>{ARROW}</button><span class="cvm" role="menu"><a role="menuitem" href="assets/cv/Imen_Ketata_CV_FR.pdf" data-cv="Imen_Ketata_CV_FR.pdf" target="_blank" rel="noopener"><b>FR</b>{t(("CV en français", "CV in French"))}</a><a role="menuitem" href="assets/cv/Imen_Ketata_CV_EN.pdf" data-cv="Imen_Ketata_CV_EN.pdf" target="_blank" rel="noopener"><b>EN</b>{t(("CV en anglais", "CV in English"))}</a></span></div>
     </div>
-    <p class="foot"><span>© <span id="yr">2026</span> Imen Ketata</span><span>Lausanne · <b id="clock"></b></span></p>
+    <p class="foot"><span class="foot-id"><img class="foot-ik" src="assets/logo/ik-mark.svg" alt="" width="26" height="26">© <span id="yr">2026</span> Imen Ketata</span><span>Lausanne · <b id="clock"></b></span></p>
   </section>
 </main>
 </div>
