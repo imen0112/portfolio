@@ -542,7 +542,9 @@ if(w!==here){{localStorage.setItem(k,w);location.replace(new URL(w==="en"?"en/":
 <meta property="og:image" content="{SITE}assets/share/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#f7f5f1">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%23ff5a36'/%3E%3Ctext x='32' y='43' font-family='Georgia' font-style='italic' font-size='30' text-anchor='middle' fill='%23ffffff'%3EIK%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="assets/logo/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/logo/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/logo/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
@@ -557,7 +559,7 @@ if(w!==here){{localStorage.setItem(k,w);location.replace(new URL(w==="en"?"en/":
 <aside class="side">
   <div class="side-in">
     <div class="side-top">
-      <a class="me" href="#top"><span><b>Imen <i>Ketata</i></b></span></a>
+      <a class="me" href="#top"><img class="ik" src="assets/logo/ik-mark.svg" alt="" width="40" height="40"><span><b>Imen <i>Ketata</i></b></span></a>
       <div class="lng-sw"><a href="{fr_href}" hreflang="fr" class="{"on" if lang == "fr" else ""}">FR</a><a href="{en_href}" hreflang="en" class="{"on" if lang == "en" else ""}">EN</a></div>
     </div>
     <p class="hello">{t(HERO["hello"])}</p>

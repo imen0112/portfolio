@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs><linearGradient id="ikg" x1="12" y1="6" x2="52" y2="58" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#f2c14e"/><stop offset=".45" stop-color="#f0895e"/><stop offset=".75" stop-color="#e86aa6"/><stop offset="1" stop-color="#9b3f7a"/></linearGradient></defs>
+  <circle cx="24" cy="9.5" r="4.6" fill="#f2c14e"/>
+  <path d="M24 20 L21 55" stroke="url(#ikg)" stroke-width="7" stroke-linecap="round"/>
+  <path d="M47 21 L22.5 41 L44 56" stroke="url(#ikg)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
