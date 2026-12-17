@@ -117,13 +117,13 @@ YEARS = [
                    "Six months abroad at the end of my bachelor's: business creation and project management.")),
     ]),
     (2022, ("Premiers postes en marketing", "First marketing roles"), [
-        dict(cat="pro", id="bovine", color="ar", glyph="BG",
+        dict(cat="pro", id="bovine", color="ar", glyph="BG", icon="logo-bovine",
              title=("Community Manager", "Community Manager"),
              org=("Restaurant Bovine Grill · Portugal, à distance", "Bovine Grill restaurant · Portugal, remote"),
              when=("Sept. 2022 – avr. 2023", "Sep 2022 – Apr 2023"),
              text=("J'ai lancé seule les réseaux sociaux du restaurant, avec un calendrier éditorial mensuel ajusté chaque mois selon les chiffres d'engagement.",
                    "I launched the restaurant's social media on my own, with a monthly content calendar adjusted every month from engagement figures.")),
-        dict(cat="pro", id="ha", color="ar", glyph="HA",
+        dict(cat="pro", id="ha", color="ar", glyph="HA", icon="logo-ha", contain=True,
              title=("Stage marketing", "Marketing internship"),
              org=("HA · Tunisie", "HA · Tunisia"), when=("Juil. – août 2022", "Jul – Aug 2022"),
              text=("Analyse du merchandising en magasin. J'en ai tiré mon rapport de stage, mon projet de fin d'études (PFE) de bachelor sur les pratiques de merchandising de l'enseigne, avec des recommandations. Je l'ai rédigé sous l'encadrement d'une enseignante de l'IHEC Sfax et déposé en février 2023.",
@@ -455,6 +455,7 @@ LOGOS = {
     "hes-so": "img:hesso-logo", "recherche": "img:hesso-logo",
     "ihec": "img:logo-ihec", "almeria": "img:logo-ual",
     "enactus": "img:logo-enactus", "leo": "img:logo-leo", "smart": "img:logo-leo-alpha", "acts": "img:logo-acts",
+    "ha": "img:logo-ha", "bovine": "img:logo-bovine",
 }
 
 # Brand colours used when a project tile is hovered (background, text)
