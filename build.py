@@ -138,7 +138,9 @@ def ribbon():
                 width = (b - a) / span * 100
                 side = " right" if (k == len(row) - 1 and b < 2025) else ""
                 cls = "bar" + (" now" if b >= RIBBON_END else "") + (" out" + side if b - a < 1 else "")
-                bs.append(f'<a class="{cls}" href="#{target}" style="--l:{left:.2f}%;--w:{width:.2f}%;--c:var(--{color})" title="{plain(name)}"><span>{t(name)}</span></a>')
+                short = {"recherche": ("Mémoire", "Thesis"), "le-raccordement": "LR"}.get(target) if (b - a < 1 and k > 0) else None
+                sh = f'<span class="sh">{t(short)}</span>' if short else ""
+                bs.append(f'<a class="{cls}{" has-sh" if short else ""}" href="#{target}" style="--l:{left:.2f}%;--w:{width:.2f}%;--c:var(--{color})" title="{plain(name)}"><span class="lg-l">{t(name)}</span>{sh}</a>')
             rs.append(f'<div class="lane-t">{"".join(bs)}</div>')
         groups.append(f'<div class="lane" data-cat="{cat}"><button class="lane-n" type="button" data-cat-go="{cat}">{t(("Éducation & recherche", "Education & research") if cat == "edu" else CAT[cat])}</button><div class="lane-rows">{"".join(rs)}</div></div>')
     return f'''<div class="ribbon">

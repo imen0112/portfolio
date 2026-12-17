@@ -904,3 +904,23 @@ button.pc:hover .pc-go .ar{transform:translateX(4px)}
 /* no empty gap between the name and the greeting */
 .hello{margin-top:clamp(10px,3vh,30px)!important}
 @media (min-width:1021px){.side-cta{margin-top:auto}}
+/* phone: nothing scrolls sideways — chips wrap, Gantt fits the width */
+@media (max-width:640px){
+  .side-proj ul{flex-wrap:wrap;overflow:visible;margin:0;padding:0}
+  .side-proj li{flex:initial}
+  .rb-scroll{overflow:visible;margin:0;padding:0}
+  .rb-in{min-width:0}
+  .rb-years,.lane{grid-template-columns:1fr}
+  .rb-years>.lane-n,.rb-years>:first-child:not(div:last-child){display:none}
+  .rb-years>div{padding-bottom:4px}
+  .rb-years>div span{font-size:.56rem;letter-spacing:-.02em;text-align:left}
+  .lane-n{position:static;box-shadow:none;background:none;padding:8px 0 2px;font-size:.68rem;text-transform:uppercase;letter-spacing:.08em}
+  .lane-rows .lane-t{height:28px}
+  .lane-rows .lane-t+.lane-t{height:26px}
+  .bar{top:5px;bottom:5px;font-size:.6rem;padding:0 6px;min-width:8px}
+  .bar.out span{font-size:.6rem}
+  .glance{padding:14px 12px 8px}
+  .glance-h{margin-bottom:8px}
+}
+.bar .sh{display:none}
+@media (max-width:640px){.bar.has-sh .lg-l{display:none}.bar.has-sh .sh{display:block}}
