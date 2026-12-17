@@ -583,10 +583,6 @@ if(w!==here){{localStorage.setItem(k,w);location.replace(new URL(w==="en"?"en/":
 </aside>
 
 <main class="main" id="top">
-  <section class="intro">
-    <div class="figs">{figures}</div>
-  </section>
-
   <section class="journey" id="parcours">
     <h2 class="sr">{t(("Parcours et projets", "Journey and projects"))}</h2>
     <div class="glance rv">
