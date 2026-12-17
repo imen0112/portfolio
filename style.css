@@ -901,3 +901,6 @@ button.pc:hover .pc-go .ar{transform:translateX(4px)}
   .me b{font-size:clamp(1.5rem,3.6vh,2.15rem)}
   .me .ik{width:clamp(30px,4.6vh,40px);height:clamp(30px,4.6vh,40px)}
 }
+/* no empty gap between the name and the greeting */
+.hello{margin-top:clamp(10px,3vh,30px)!important}
+@media (min-width:1021px){.side-cta{margin-top:auto}}

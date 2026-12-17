@@ -68,6 +68,9 @@ YEARS = [
              org=("HES-SO · orientation Prospective", "HES-SO · Strategic Foresight"), when=("Sept. 2023 – sept. 2026", "Sep 2023 – Sep 2026"),
              text=("Moyenne 4,9/6. À l'intérieur : la marque Moka Matcha créée en binôme, deux certifications Dataiku, et le mémoire.",
                    "Average 4.9/6. Inside: the Moka Matcha brand built in a pair, two Dataiku certifications, and the thesis."),
+             certs=[("HES-SO_Diplome_Master_2026", ("Diplôme de Master", "Master's diploma")),
+                    ("HES-SO_Bulletin_de_notes_2026", ("Bulletin de notes", "Transcript of grades")),
+                    ("HES-SO_Supplement_au_diplome_2026", ("Supplément au diplôme", "Diploma supplement"))],
              cover="hesso"),
         dict(cat="pro", id="kiarsy", panel=True, color="ki", icon="video:kiarsy-s26",
              title=("Kiarsy · création de contenu", "Kiarsy · content creation"),
@@ -463,6 +466,9 @@ BRAND = {
 
 # All certificates, shown together at the bottom of the page (watermarked images only)
 CERT_ALL = [
+    ("HES-SO_Diplome_Master_2026", ("Master of Science en Business Administration", "Master of Science in Business Administration"), "HES-SO · 2026"),
+    ("HES-SO_Bulletin_de_notes_2026", ("Bulletin de notes du Master", "Master's transcript of grades"), "HES-SO · 2026"),
+    ("HES-SO_Supplement_au_diplome_2026", ("Supplément au diplôme de Master", "Master's diploma supplement"), "HES-SO · 2026"),
     ("Diplome_Licence_Marketing_IHEC_Sfax_2023", ("Licence en sciences de gestion, Marketing", "Bachelor in Management, Marketing"), "IHEC Sfax · 2023"),
     ("Dataiku_ML_Practitioner_2023", ("Dataiku ML Practitioner", "Dataiku ML Practitioner"), "Dataiku · 2023"),
     ("Dataiku_Core_Designer_2023", ("Dataiku Core Designer", "Dataiku Core Designer"), "Dataiku · 2023"),
