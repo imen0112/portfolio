@@ -183,8 +183,8 @@ YEARS = [
              title=("ACTS · don de matériel nautique", "ACTS · sailing equipment donation"),
              org=("Association des Compétences Tunisiennes en Suisse", "Association of Tunisian Professionals in Switzerland"),
              when="2017",
-             text=("Après l'incendie du Club des Sports Nautiques de Kélibia, j'ai fait partie de l'équipe qui a mobilisé des clubs suisses pour lui donner du matériel, jusqu'à la livraison.",
-                   "After a fire at the Kélibia Sailing Club, I was part of the team that rallied Swiss clubs to donate equipment, all the way to delivery."),
+             text=("Après l'incendie du Club des Sports Nautiques de Kélibia, j'ai fait partie de l'équipe qui a mobilisé des clubs suisses pour lui donner du matériel, jusqu'à la livraison. Projet mené en partenariat avec l'ACTS et Novartis.",
+                   "After a fire at the Kélibia Sailing Club, I was part of the team that rallied Swiss clubs to donate equipment, all the way to delivery. Run in partnership with ACTS and Novartis."),
              certs=[("ACTS_Lettre_de_remerciement_2017", ("Lettre de remerciement", "Letter of thanks"))]),
     ]),
 ]
