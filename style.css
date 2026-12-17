@@ -924,3 +924,5 @@ button.pc:hover .pc-go .ar{transform:translateX(4px)}
 }
 .bar .sh{display:none}
 @media (max-width:640px){.bar.has-sh .lg-l{display:none}.bar.has-sh .sh{display:block}}
+/* two external links side by side */
+.ext+.ext,.yl-ext+.yl-ext{margin-left:18px}

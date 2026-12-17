@@ -214,6 +214,9 @@ def entry(e):
     if e.get("link"):
         href, label = e["link"]
         extra += f'<a class="ext" href="{href}" target="_blank" rel="noopener">{t(label)} ↗</a>'
+    if e.get("link2"):
+        href, label = e["link2"]
+        extra += f'<a class="ext" href="{href}" target="_blank" rel="noopener">{t(label)} ↗</a>'
     return f'''<article class="it rv" id="{e["id"]}" data-cat="{cat}">
   <p class="meta">{tag}<span>{when}</span></p>
   <h3>{t(e["title"])}</h3>
@@ -351,6 +354,9 @@ def year_row(e, sp):
     if e.get("link"):
         href, label = e["link"]
         extra += f'<a class="yl-ext" href="{href}" target="_blank" rel="noopener">{t(label)} ↗</a>'
+    if e.get("link2"):
+        href, label = e["link2"]
+        extra += f'<a class="yl-ext" href="{href}" target="_blank" rel="noopener">{t(label)} ↗</a>'
     cta = (f'<button class="yl-open" type="button" data-panel="{e["id"]}">{t(("Voir le détail", "See the detail"))} {ARROW}</button>'
            if e.get("panel") else "")
     thumb = f'<span class="yl-thumb logo">{logo_mark(e)}</span>' if e["id"] in LOGOS else ""
@@ -403,6 +409,9 @@ def pro_window(e, i, n):
     extra = ""
     if e.get("link"):
         href, label = e["link"]
+        extra += f'<a class="ext" href="{href}" target="_blank" rel="noopener">{t(label)} ↗</a>'
+    if e.get("link2"):
+        href, label = e["link2"]
         extra += f'<a class="ext" href="{href}" target="_blank" rel="noopener">{t(label)} ↗</a>'
     cta = (f'<button class="ow-open" type="button" data-panel="{e["id"]}">{t(("Voir le projet", "See the project"))} {ARROW}</button>'
            if e.get("panel") else "")
