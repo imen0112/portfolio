@@ -647,6 +647,7 @@ if(w!==here){{localStorage.setItem(k,w);location.replace(new URL(w==="en"?"en/":
 <dialog class="lb" id="lb"><button class="lb-x" type="button" aria-label="Fermer / Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><button class="lb-p" type="button" aria-label="Précédent / Previous"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><figure><img alt=""><figcaption><a class="lb-pdf" target="_blank" rel="noopener" hidden>PDF ↗</a></figcaption></figure><button class="lb-n" type="button" aria-label="Suivant / Next"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></dialog>
 
 <script src="main.js?v={ver("main.js")}" defer></script>
+<script data-goatcounter="https://imen01.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
 '''
