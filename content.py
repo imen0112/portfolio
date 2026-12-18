@@ -150,7 +150,7 @@ YEARS = [
              org="IHEC Sfax · Tunisie", when=("Sept. 2020 – janv. 2023", "Sep 2020 – Jan 2023"),
              text=("Marketing, études de marché, comportement du consommateur, communication. En parallèle, une formation certifiante en UX/UI Design à l'Orange Digital Center (févr. 2022).",
                    "Marketing, market research, consumer behaviour, communication. Alongside it, a certified UX/UI Design course at Orange Digital Center (Feb 2022)."),
-             certs=[("Diplome_Licence_Marketing_IHEC_Sfax_2023", ("Diplôme de licence · mention assez bien", "Bachelor's diploma · with merit")),
+             certs=[("Diplome_Licence_Marketing_IHEC_Sfax_2023", ("Diplôme de licence", "Bachelor's diploma")),
                     ("Orange_Digital_Center_UX_UI_2022", ("UX/UI Design · Orange Digital Center", "UX/UI Design · Orange Digital Center"))]),
         dict(cat="asso", id="enactus", color="ar", glyph="E",
              title=("Enactus · Gestion de projet", "Enactus · Project management"),

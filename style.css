@@ -926,3 +926,6 @@ button.pc:hover .pc-go .ar{transform:translateX(4px)}
 @media (max-width:640px){.bar.has-sh .lg-l{display:none}.bar.has-sh .sh{display:block}}
 /* two external links side by side */
 .ext+.ext,.yl-ext+.yl-ext{margin-left:18px}
+/* name written like the home headline: bold sans + gradient serif italic */
+.me b{font-family:inherit!important;font-weight:600!important;letter-spacing:-.035em!important;color:var(--ink)!important;background:none!important;-webkit-text-fill-color:currentColor;line-height:1!important}
+.me b i{font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-style:italic;letter-spacing:-.01em;font-size:1.08em;background:linear-gradient(90deg,var(--acc),var(--bp) 55%,var(--ki));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;padding-right:.08em}
